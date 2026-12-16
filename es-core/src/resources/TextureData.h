@@ -30,7 +30,8 @@ public:
 	//!!!! Needs to be canonical path. Caller should check for duplicates before calling this
 	void initFromPath(const std::string& path);
 	bool initSVGFromMemory(const unsigned char* fileData, size_t length);
-	bool initImageFromMemory(const unsigned char* fileData, size_t length, int subImageIndex = -1);
+	bool initImageFromMemory(const unsigned char* fileData, size_t length, int subImageIndex = -1, AnimatedImage* animation = nullptr);
+	bool initAnimatedFrame(AnimatedImage& animation);
 	bool initFromRGBA(unsigned char* dataRGBA, size_t width, size_t height, bool copyData = true);
 
 	// Read the data into memory if necessary
@@ -40,6 +41,7 @@ public:
 	bool loadFromVideo();
 
 	bool isLoaded();
+	bool unload();
 
 	// Upload the texture to VRAM if necessary and bind. Returns true if bound ok or
 	// false if either not loaded
@@ -51,9 +53,14 @@ public:
 	// Release the texture from conventional RAM
 	void releaseRAM();
 
-	// Get the amount of VRAM currenty used by this texture
+	// Get the amount of memory used by this texture.
+#if defined(USE_OPENGLES_30)
+	size_t getMemoryUsage(MemoryUsageType type = MemoryUsageType::Allocated);
+#else
 	size_t getMemoryUsage(MemoryUsageType type = MemoryUsageType::Allocated)
-	{ 
+	{
+		std::unique_lock<std::mutex> lock(mMutex);
+
 		if (type == MemoryUsageType::RAM)
 			return mDataRGBA != nullptr ? mSize.x() * mSize.y() * 4 : 0;
 
@@ -65,9 +72,19 @@ public:
 
 		return mTextureID != 0 || mDataRGBA != nullptr ? mSize.x() * mSize.y() * 4 : 0;
 	}
+#endif
 
-	const 	Vector2i& getSize() const { return mSize; }
-	const 	Vector2f& getPhysicalSize() const { return mPhysicalSize; }
+	Vector2i getSize() const
+	{
+		std::unique_lock<std::mutex> lock(mMutex);
+		return mSize;
+	}
+
+	Vector2f getPhysicalSize() const
+	{
+		std::unique_lock<std::mutex> lock(mMutex);
+		return mPhysicalSize;
+	}
 
 	bool rasterizeAt(float width, float height);
 
@@ -90,13 +107,23 @@ public:
 
 	inline bool isReloadable() { return mReloadable; };
 	
-	inline bool isScalable() { return mScalable; }
-	void setScalable(bool value) { mScalable = value; };
+	bool isScalable()
+	{
+		std::unique_lock<std::mutex> lock(mMutex);
+		return mScalable;
+	}
+
+	void setScalable(bool value)
+	{
+		std::unique_lock<std::mutex> lock(mMutex);
+		mScalable = value;
+	}
 
 private:
 	bool			mRequired;
 
-	std::mutex		mMutex;
+	mutable std::mutex	mMutex;
+	std::mutex		mSvgLoadMutex;
 	bool			mTile;
 	bool			mLinear;
 	std::string		mPath;
@@ -104,6 +131,9 @@ private:
 	unsigned char*	mDataRGBA;
 	bool			mReloadable;
 	bool			mDynamic;
+#if defined(USE_OPENGLES_30)
+	bool			mMipmapped;
+#endif
 
 	MaxSizeInfo		mMaxSize;
 

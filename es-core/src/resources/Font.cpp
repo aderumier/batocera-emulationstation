@@ -14,6 +14,10 @@
 #include <algorithm>
 #include "math/Transform4x4f.h"
 
+#ifdef HAVE_FRIBIDI
+#include <fribidi.h>
+#endif
+
 #ifdef WIN32
 #include <Windows.h>
 #endif
@@ -107,9 +111,13 @@ Font::Font(int size, const std::string& path, bool menuScaling) : mSize(size), m
 	for (unsigned int i = 0; i < 255; i++)
 		mGlyphCacheArray[i] = NULL;
 
-	// always initialize ASCII characters
-	for(unsigned int i = 32; i < 128; i++)
-		getGlyph(i);
+	// Determine maximum ASCII glyph height without creating textures.
+	for (unsigned int i = 32; i < 128; i++)
+	{
+		FT_Face face = getFaceForChar(i);
+		if (face && !FT_Load_Char(face, i, FT_LOAD_RENDER))
+			mMaxGlyphHeight = std::max(mMaxGlyphHeight, static_cast<int>(face->glyph->bitmap.rows));
+	}
 
 	clearFaceCache();
 }
@@ -177,7 +185,7 @@ std::shared_ptr<Font> Font::get(int size, const std::string& path, bool menuScal
 Font::FontTexture::FontTexture()
 {
 	textureId = 0;
-	textureSize = Vector2i(2048, 512);
+	textureSize = Vector2i::Zero();
 	writePos = Vector2i::Zero();
 	rowHeight = 0;
 }
@@ -252,10 +260,9 @@ void Font::getTextureForNewGlyph(const Vector2i& glyphSize, FontTexture*& tex_ou
 	// make a new one
 	FontTexture* tex = new FontTexture();
 
-	int x = Math::min(2048, mSize * 64);
-	int y = Math::min(2048, Math::max(glyphSize.y(), mSize) + 2) * 1.2;
+	int atlasSize = Math::min(1024, Math::max(mSize * 6, Math::max(glyphSize.x(), glyphSize.y()) + 2));
 
-	tex->textureSize = Vector2i(x, y);
+	tex->textureSize = Vector2i(atlasSize, atlasSize);
 	tex->initTexture();
 
 	tex_out = tex;
@@ -267,6 +274,7 @@ void Font::getTextureForNewGlyph(const Vector2i& glyphSize, FontTexture*& tex_ou
 	{
 		LOG(LogError) << "Glyph too big to fit on a new texture (glyph size > " << tex_out->textureSize.x() << ", " << tex_out->textureSize.y() << ")!";
 		delete tex;
+		mTextures.pop_back();
 		tex_out = NULL;
 	}
 }
@@ -410,10 +418,6 @@ Font::Glyph* Font::getGlyph(unsigned int id)
 	// upload glyph bitmap to texture
 	if (glyphSize.x() > 0 && glyphSize.y() > 0)
 		Renderer::updateTexture(tex->textureId, Renderer::Texture::ALPHA, cursor.x(), cursor.y(), glyphSize.x(), glyphSize.y(), g->bitmap.buffer);
-
-	// update max glyph height - Limit to ascii table. If we don't it can take in the fallback fonts
-	if (glyphSize.y() > mMaxGlyphHeight && id >= 32 && id < 128)
-		mMaxGlyphHeight = glyphSize.y();
 
 	mGlyphMap[id] = pGlyph;
 
@@ -621,6 +625,54 @@ void Font::renderGradientTextCache(TextCache* cache, unsigned int colorTop, unsi
 bool isBidiChar(char c)
 {
     return (c & 0xE0) == 0xC0 && (c & 0x10) == 0x10;
+}
+
+std::string Font::processRTLText(const std::string& text)
+{
+#ifdef HAVE_FRIBIDI
+    if (text.empty()) return text;
+
+    std::vector<std::string> lines = Utils::String::split(text, '\n', false);
+    std::string result;
+
+    for (size_t i = 0; i < lines.size(); ++i)
+    {
+        const std::string& line = lines[i];
+
+        if (!line.empty())
+        {
+            size_t len = line.length();
+
+            // 1. Convert UTF-8 to UTF-32 for FriBidi
+            std::vector<FriBidiChar> unicode_in(len + 1);
+            std::vector<FriBidiChar> unicode_out(len + 1);
+            int ulen = fribidi_charset_to_unicode(FRIBIDI_CHAR_SET_UTF8, line.c_str(), len, unicode_in.data());
+
+            // 2. Apply FriBidi for shaping + reorganisation BiDi
+            FriBidiParType base_dir = FRIBIDI_PAR_ON; // auto dectect, to apply ponctuation depending on the language
+            fribidi_boolean ok = fribidi_log2vis(unicode_in.data(), ulen, &base_dir, unicode_out.data(), nullptr, nullptr, nullptr);
+
+            if(ok)
+            {
+                // 3. Convert UTF-32 to UTF-8 for es
+                std::vector<char> utf8_out(len * 4 + 1);
+                int out_len = fribidi_unicode_to_charset(FRIBIDI_CHAR_SET_UTF8, unicode_out.data(), ulen, utf8_out.data());
+                result += std::string(utf8_out.data(), out_len);
+            }
+            else
+            {
+                result += line;
+            }
+        }
+
+        if (i < lines.size() - 1)
+            result += "\n";
+    }
+
+    return result;
+#else
+    return text;
+#endif
 }
 
 std::string tryFastBidi(const std::string& text)
@@ -864,7 +916,12 @@ float Font::getNewlineStartOffset(const std::string& text, const unsigned int& c
 
 TextCache* Font::buildTextCache(const std::string& _text, Vector2f offset, unsigned int color, float xLen, Alignment alignment, float lineSpacing)
 {
-	float x = offset[0] + (xLen != 0 ? getNewlineStartOffset(_text, 0, xLen, alignment) : 0);
+#ifdef HAVE_FRIBIDI
+	std::string text = EsLocale::isRTL() ? processRTLText(_text) : _text;
+#else
+	std::string text = EsLocale::isRTL() ? tryFastBidi(_text) : _text;
+#endif
+	float x = offset[0] + (xLen != 0 ? getNewlineStartOffset(text, 0, xLen, alignment) : 0);
 	
 	auto glyph = getGlyph('S');
 	float yTop = glyph ? glyph->bearing.y() : 35;
@@ -874,8 +931,6 @@ TextCache* Font::buildTextCache(const std::string& _text, Vector2f offset, unsig
 
 	// vertices by texture
 	std::map< FontTexture*, std::vector<Renderer::Vertex> > vertMap;
-
-	std::string text = EsLocale::isRTL() ? tryFastBidi(_text) : _text;
 
 	std::map<int, int> tabStops;
 	int tabIndex = 0;
@@ -964,10 +1019,10 @@ TextCache* Font::buildTextCache(const std::string& _text, Vector2f offset, unsig
 				
 				unsigned int vertexColor = Renderer::convertColor(0xFFFFFF00 | (color & 0xFF));
 				
-				is.vertex[0] = { { (float) rc.x			, (float) rc.y + rc.h }	, { 0.0f, 0.0f }, vertexColor };
-				is.vertex[1] = { { (float) rc.x			, (float) rc.y }		, { 0.0f, 1.0f }, vertexColor };
-				is.vertex[2] = { { (float) rc.x + rc.w  , (float) rc.y + rc.h }	, { 1.0f, 0.0f }, vertexColor };
-				is.vertex[3] = { { (float) rc.x + rc.w  , (float) rc.y }		, { 1.0f, 1.0f }, vertexColor };
+				is.vertex[0] = { { (float) rc.x			, (float) rc.y + rc.h }	, { 0.0f, 1.0f }, vertexColor };
+				is.vertex[1] = { { (float) rc.x			, (float) rc.y }		, { 0.0f, 0.0f }, vertexColor };
+				is.vertex[2] = { { (float) rc.x + rc.w  , (float) rc.y + rc.h }	, { 1.0f, 1.0f }, vertexColor };
+				is.vertex[3] = { { (float) rc.x + rc.w  , (float) rc.y }		, { 1.0f, 0.0f }, vertexColor };
 
 				imageSubstitutes.push_back(is);
 

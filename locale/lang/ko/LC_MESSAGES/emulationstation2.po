@@ -3,7 +3,7 @@ msgstr ""
 "Project-Id-Version: emulationstation\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2023-03-23 10:21+0100\n"
-"PO-Revision-Date: 2026-02-03 22:30+0900\n"
+"PO-Revision-Date: 2026-11-15 11:04+0900\n"
 "Last-Translator: DDinghoya <ddinghoya@gmail.com>\n"
 "Language-Team: Korean\n"
 "Language: ko\n"
@@ -12,7 +12,7 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
 "X-Loco-Source-Locale: ko_KR\n"
-"X-Generator: Poedit 3.8\n"
+"X-Generator: Poedit 3.10\n"
 "X-Loco-Parser: loco_parse_po\n"
 
 msgid "Searching"
@@ -106,7 +106,7 @@ msgid "Loading gamelists"
 msgstr "게임목록 불러오는 중"
 
 msgid "Loading..."
-msgstr "불러오는 중..."
+msgstr "불러오는 중…"
 
 msgid "MENU"
 msgstr "메뉴"
@@ -193,9 +193,9 @@ msgid "Favorite"
 msgstr "즐겨찾기"
 
 #, c-format
-msgid "This folder contains %i game, including :%s"
-msgid_plural "This folder contains %i games, including :%s"
-msgstr[0] "현재 폴더에는 %i 개의 게임이 포함되며, 다음 게임 포함 :%s"
+msgid "This folder contains %i game, including: %s"
+msgid_plural "This folder contains %i games, including: %s"
+msgstr[0] "현재 폴더에는 %i 개의 게임이 포함되며, 다음 게임 포함: %s"
 
 msgid "FILTER GAMES BY TEXT"
 msgstr "텍스트로 게임 필터"
@@ -212,7 +212,7 @@ msgstr "이동"
 msgid "BACK"
 msgstr "뒤로 가기"
 
-msgid "SAVE STATES (HOLD)"
+msgid "SAVESTATES (HOLD)"
 msgstr "상태 저장 (유지)"
 
 msgid "GAME OPTIONS (HOLD)"
@@ -227,8 +227,8 @@ msgstr "게임 옵션"
 msgid "FAVORITE"
 msgstr "즐겨찾기"
 
-msgid "SAVE STATES"
-msgstr "상태 저장"
+msgid "SAVESTATES"
+msgstr "상태저장"
 
 #, c-format
 msgid "Back to %s"
@@ -294,7 +294,7 @@ msgstr "변경 사항을 저장할까요?"
 msgid "ARE YOU SURE?"
 msgstr "확실하나요?"
 
-msgid "RETROACHIEVEMENT SETTINGS"
+msgid "RETROACHIEVEMENTS SETTINGS"
 msgstr "레트로도전과제 설정"
 
 msgid "SETTINGS"
@@ -357,7 +357,7 @@ msgstr "비공식 ACHIEVEMENTS"
 msgid "Enable unlocking of unofficial achievements."
 msgstr "비공식 achievements를 잠금 해제할 수 있습니다."
 
-msgid "RETROACHIEVEMENT UNLOCK SOUND"
+msgid "RETROACHIEVEMENTS UNLOCK SOUND"
 msgstr "레트로도전과제 잠금 해제 사운드"
 
 msgid "none"
@@ -369,7 +369,7 @@ msgstr "잠금 해제 사운드"
 msgid "SHOW RETROACHIEVEMENTS ENTRY IN MAIN MENU"
 msgstr "메인 메뉴에 레트로도전과제 엔트리 표시"
 
-msgid "View your RetroAchievement stats right from the main menu!"
+msgid "View your RetroAchievements stats right from the main menu!"
 msgstr "메인 메뉴에서 레트로도전과제 상태를 바로 확인합니다!"
 
 msgid "GAME INDEXES"
@@ -472,13 +472,13 @@ msgid "VOLUME MUTE"
 msgstr "볼륨 음소거"
 
 msgid "START RECORDING"
-msgstr ""
+msgstr "녹화 시작"
 
 msgid "STOP RECORDING"
-msgstr ""
+msgstr "녹화 중지"
 
 msgid "KEYBOARD TOGGLE"
-msgstr ""
+msgstr "키보드 전환"
 
 msgid "KEY ASSIGNED TWICE"
 msgstr "키가 두 번 할당됨"
@@ -583,16 +583,6 @@ msgstr "시스템 포함"
 msgid "START"
 msgstr "시작"
 
-#, c-format
-msgid "UPDATING %s"
-msgstr "%s 업데이트"
-
-msgid "UPDATE IS READY"
-msgstr "업데이트 준비됨"
-
-msgid "REBOOT TO APPLY"
-msgstr "적용하려면 재부팅"
-
 msgid "REALLY UPDATE?"
 msgstr "정말 업데이트할까요?"
 
@@ -619,6 +609,321 @@ msgstr "인터넷 연결 필요함"
 
 msgid "NO UPDATE AVAILABLE"
 msgstr "사용 가능한 업데이트 없음"
+
+#, c-format
+msgid "UPDATING %s"
+msgstr "%s 업데이트"
+
+msgid "UPDATE IS READY"
+msgstr "업데이트 준비됨"
+
+msgid "REBOOT TO APPLY"
+msgstr "적용하려면 재부팅"
+
+msgid "NOT PAIRED"
+msgstr ""
+
+msgid "PAIRED"
+msgstr ""
+
+msgid "PAIRED AS"
+msgstr ""
+
+msgid "ROMM"
+msgstr ""
+
+msgid "SERVER"
+msgstr "서버"
+
+msgid "ALLOW SELF-SIGNED CERTIFICATE"
+msgstr ""
+
+msgid "Only for HTTPS servers using a certificate you created yourself."
+msgstr ""
+
+msgid "ACCOUNT"
+msgstr "계정"
+
+msgid "STATUS"
+msgstr ""
+
+msgid "PAIR THIS DEVICE"
+msgstr ""
+
+msgid "ENTER A PAIRING CODE"
+msgstr ""
+
+msgid "LIBRARY"
+msgstr ""
+
+msgid "PAUSED"
+msgstr ""
+
+msgid "SYNCHRONIZING..."
+msgstr ""
+
+msgid "SYNC STATUS"
+msgstr ""
+
+msgid "SYNCHRONIZE NOW"
+msgstr ""
+
+msgid "ROMM SYNCHRONIZATION STARTED"
+msgstr ""
+
+msgid "ROMM SYNCHRONIZATION ALREADY RUNNING"
+msgstr ""
+
+msgid "APPLY LIBRARY CHANGES"
+msgstr ""
+
+msgid "SYSTEMS"
+msgstr "시스템"
+
+msgid "DOWNLOAD MISSING BIOS"
+msgstr ""
+
+msgid "CHECKING BIOS FILES..."
+msgstr ""
+
+msgid "BIOS FROM ROMM"
+msgstr ""
+
+msgid "BIOS FILES DOWNLOADED FROM ROMM"
+msgstr ""
+
+msgid "MISSING BIOS FILES NOT ON ROMM"
+msgstr ""
+
+msgid "FAILED DOWNLOADS"
+msgstr ""
+
+msgid "LIBRARY MANAGEMENT"
+msgstr ""
+
+msgid "Media, favorites, play time, cache"
+msgstr ""
+
+msgid "SERVER & ACCOUNT"
+msgstr ""
+
+msgid "MEDIA"
+msgstr ""
+
+msgid "SYNC FROM LIBRARY"
+msgstr ""
+
+msgid "DOWNLOAD ALONG WITH ROM"
+msgstr ""
+
+msgid "Besides the media synced from the library"
+msgstr ""
+
+msgid "IMAGE SHOWN"
+msgstr ""
+
+msgid "AUTOMATIC"
+msgstr ""
+
+msgid ""
+"Automatic: the cover, else the large cover, a screenshot, the title screen..."
+msgstr ""
+
+msgid "FAVORITES, PLAY TIME & SAVES"
+msgstr ""
+
+msgid "SYNC FAVORITES"
+msgstr ""
+
+msgid "Games in your RomM favorites are Batocera favorites."
+msgstr ""
+
+msgid "Send the play time of RomM games to RomM."
+msgstr ""
+
+msgid "Pair this device again to allow it."
+msgstr ""
+
+msgid "Refused by RomM: pair this device again."
+msgstr ""
+
+msgid "SYNC PLAY TIME"
+msgstr ""
+
+msgid "SYNC SAVES"
+msgstr ""
+
+msgid "Saves and save states follow you between devices through RomM."
+msgstr ""
+
+msgid "STORAGE"
+msgstr "저장소"
+
+msgid "USED"
+msgstr ""
+
+msgid "MEDIA CACHE SIZE"
+msgstr ""
+
+msgid "UNLIMITED"
+msgstr "무제한"
+
+msgid "CLEAN UP LOCAL CACHE"
+msgstr ""
+
+msgid "CLEANING UP..."
+msgstr ""
+
+msgid "FILES REMOVED"
+msgstr ""
+
+msgid "SPACE FREED"
+msgstr ""
+
+msgid "MAINTENANCE"
+msgstr ""
+
+msgid "FULL RESYNC"
+msgstr ""
+
+msgid "UNPAIR THIS DEVICE"
+msgstr ""
+
+msgid "ENTER THE SERVER ADDRESS FIRST."
+msgstr ""
+
+msgid "CONTACTING THE SERVER..."
+msgstr ""
+
+msgid "UNABLE TO REACH THE ROMM SERVER"
+msgstr ""
+
+msgid "ROMM PAIRING CODE"
+msgstr ""
+
+msgid "PAIRING..."
+msgstr ""
+
+msgid "PAIRING FAILED"
+msgstr ""
+
+msgid "PAIRED WITH ROMM"
+msgstr ""
+
+msgid "NO ROMM GAMES YET. SYNCHRONIZE FIRST."
+msgstr ""
+
+msgid "ROMM SYSTEMS"
+msgstr ""
+
+msgid "GAMES"
+msgstr ""
+
+msgid "NO SYNCHRONIZATION IN PROGRESS"
+msgstr ""
+
+msgid "CANCELLING..."
+msgstr ""
+
+msgid "SYNCHRONIZATION PAUSED"
+msgstr ""
+
+msgid "UNPAUSE SYNC"
+msgstr ""
+
+msgid "CANCEL SYNC"
+msgstr ""
+
+msgid "SYNCHRONIZATION IN PROGRESS"
+msgstr ""
+
+msgid "PAUSE SYNC"
+msgstr ""
+
+msgid "DOWNLOAD MEDIA AGAIN"
+msgstr ""
+
+msgid "A SYNCHRONIZATION IS RUNNING. TRY AGAIN WHEN IT IS OVER."
+msgstr ""
+
+msgid "SELECT AT LEAST ONE MEDIA TYPE."
+msgstr ""
+
+msgid ""
+"DOWNLOAD THE SELECTED MEDIA AGAIN FOR ALL ROMM GAMES NOT ON THIS DEVICE?"
+msgstr ""
+
+msgid "DOWNLOADING MEDIA AGAIN"
+msgstr ""
+
+msgid "NO GAME DOWNLOADED FROM ROMM ON THIS DEVICE YET."
+msgstr ""
+
+msgid "DOWNLOAD AGAIN"
+msgstr ""
+
+#, c-format
+msgid "FOR THE %d GAMES DOWNLOADED FROM ROMM?"
+msgstr ""
+
+msgid "DOWNLOADING MEDIA AGAIN IN THE BACKGROUND"
+msgstr ""
+
+msgid "NO ROMM COLLECTIONS YET. SYNCHRONIZE FIRST."
+msgstr ""
+
+msgid "ROMM COLLECTIONS"
+msgstr ""
+
+msgid "DOWNLOAD SELECTED COLLECTIONS"
+msgstr ""
+
+msgid "SELECT AT LEAST ONE COLLECTION."
+msgstr ""
+
+msgid "ALL THE GAMES OF THESE COLLECTIONS ARE ALREADY ON THIS DEVICE."
+msgstr ""
+
+msgid "DOWNLOAD"
+msgstr ""
+
+msgid "SMART COLLECTION"
+msgstr ""
+
+msgid "SERVER ADDRESS"
+msgstr ""
+
+msgid "CHANGE THE ROMM SERVER?"
+msgstr ""
+
+#, c-format
+msgid ""
+"This device will be unpaired from %s and its library removed from the game "
+"lists. Downloaded games and saves are kept."
+msgstr ""
+
+msgid "CHANGE AND PAIR"
+msgstr ""
+
+msgid "REMOVING THE PREVIOUS LIBRARY..."
+msgstr ""
+
+msgid ""
+"UNPAIR THIS DEVICE FROM ROMM?\n"
+"DOWNLOADED GAMES ARE KEPT."
+msgstr ""
+
+msgid "INSTALLING"
+msgstr ""
+
+msgid "SYNCING FROM ROMM"
+msgstr ""
+
+msgid "GAMES DOWNLOADED"
+msgstr ""
+
+msgid "DOWNLOAD CANCELLED"
+msgstr ""
 
 msgid "CONNECT TO NETPLAY"
 msgstr "넷플레이에 연결"
@@ -718,9 +1023,6 @@ msgstr "모든 필터 재설정"
 msgid "FIND GAMES"
 msgstr "게임 찾기"
 
-msgid "SYSTEMS"
-msgstr "시스템"
-
 msgid "INSTALL ON A NEW DISK"
 msgstr "새 디스크에 설치"
 
@@ -735,6 +1037,61 @@ msgstr "네트워크 요구됨"
 
 msgid "INVALID PARAMETERS"
 msgstr "잘못된 매개변수"
+
+msgid "THE INTERNAL STORAGE CANNOT BE INSTALLED TO"
+msgstr ""
+
+msgid "THIS DISK CONTAINS ANDROID"
+msgstr ""
+
+msgid ""
+"BATOCERA WILL BE INSTALLED ALONGSIDE ANDROID, NOT REPLACE IT. THE ANDROID "
+"USERDATA PARTITION WILL BE SHRUNK AND WIPED: APPS, GAMES, PHOTOS AND ANY "
+"OTHER FILES STORED IN ANDROID WILL BE LOST. ANDROID ITSELF STAYS INSTALLED "
+"AND WILL START AS A NEWLY RESET DEVICE."
+msgstr ""
+
+msgid "BACK UP ANYTHING YOU WANT TO KEEP BEFORE CONTINUING."
+msgstr ""
+
+msgid "CONTINUE?"
+msgstr ""
+
+msgid "INSTALL TO INTERNAL STORAGE"
+msgstr ""
+
+msgid "ANDROID"
+msgstr ""
+
+msgid "ANDROID STORAGE SIZE"
+msgstr ""
+
+msgid "Android user data is erased, Batocera uses the rest."
+msgstr ""
+
+msgid "DATA"
+msgstr ""
+
+msgid "COPY FROM THE SD CARD"
+msgstr ""
+
+msgid "EVERYTHING"
+msgstr ""
+
+msgid "SETTINGS AND BIOS ONLY"
+msgstr ""
+
+msgid "NOTHING"
+msgstr ""
+
+msgid "PLUG IN THE CHARGER BEFORE INSTALLING TO THE INTERNAL STORAGE."
+msgstr ""
+
+msgid "THE SELECTED DATA DOES NOT FIT ON THE INTERNAL STORAGE."
+msgstr ""
+
+msgid "START THE INSTALL?"
+msgstr ""
 
 msgid "VIEW OPTIONS"
 msgstr "옵션 보기"
@@ -882,7 +1239,13 @@ msgid "VIEWER PASSWORD"
 msgstr "관전자 비밀번호"
 
 msgid "FIND SIMILAR GAMES..."
-msgstr "비슷한 게임 찾기..."
+msgstr "비슷한 게임 찾기…"
+
+msgid "DOWNLOAD FROM ROMM"
+msgstr ""
+
+msgid "GAME DOWNLOADED"
+msgstr ""
 
 msgid "DELETE ITEM"
 msgstr "아이템 삭제"
@@ -917,7 +1280,7 @@ msgid "WRITE"
 msgstr "쓰기"
 
 msgid "PLACE A TAG ON THE WRITER..."
-msgstr "작성자에게 태그를 붙이세요..."
+msgstr "작성자에게 태그를 붙이세요…"
 
 msgid "THE TAG WAS WRITTEN SUCCESSFULLY"
 msgstr "태그가 성공적으로 작성되됨"
@@ -934,7 +1297,7 @@ msgid "FAVORITES"
 msgstr "즐겨찾기"
 
 msgid "ADD TO CUSTOM COLLECTION..."
-msgstr "커스텀 컬렉션에 추가..."
+msgstr "커스텀 컬렉션에 추가…"
 
 msgid "SCRAPE"
 msgstr "스크랩"
@@ -953,6 +1316,88 @@ msgstr "폴더 메타데이터 편집"
 
 msgid "EDIT THIS GAME'S METADATA"
 msgstr "게임 메타데이터 편집"
+
+msgid "SYNCING SAVES WITH ROMM..."
+msgstr ""
+
+msgid "ROMM NOT REACHED: LOCAL SAVE USED"
+msgstr ""
+
+msgid "SAVES NOT SYNCED WITH ROMM"
+msgstr ""
+
+msgid ""
+"This in-game save was made outside hardcore mode on this device. Play it in "
+"hardcore mode anyway?"
+msgstr ""
+
+#, c-format
+msgid ""
+"This in-game save was made outside hardcore mode on %s. Play it in hardcore "
+"mode anyway?"
+msgstr ""
+
+msgid "PLAY"
+msgstr ""
+
+msgid "another device"
+msgstr ""
+
+#, c-format
+msgid ""
+"This session replaced the autosave from %s without starting from it. Which "
+"autosave do you keep?"
+msgstr ""
+
+msgid "THIS SESSION'S"
+msgstr ""
+
+msgid "THE OTHER ONE"
+msgstr ""
+
+msgid "THE SAVE COULD NOT BE SYNCED WITH ROMM."
+msgstr ""
+
+msgid "PLAY ANYWAY"
+msgstr ""
+
+msgid "REPLACE A HARDCORE SAVE?"
+msgstr ""
+
+msgid "SAVE CONFLICT"
+msgstr ""
+
+msgid "REPLACE THE HARDCORE SAVE"
+msgstr ""
+
+msgid "The hardcore save stays in RomM's history."
+msgstr ""
+
+msgid "USE THE CLOUD SAVE"
+msgstr ""
+
+#, c-format
+msgid "From %s. Yours is kept as a backup."
+msgstr ""
+
+msgid "KEEP THIS DEVICE'S SAVE"
+msgstr ""
+
+msgid "It becomes the latest; the other one stays in history."
+msgstr ""
+
+msgid "KEEP BOTH"
+msgstr ""
+
+msgid "This device's save goes on in a channel of its own."
+msgstr ""
+
+#, c-format
+msgid "From %s."
+msgstr ""
+
+msgid "PLAY WITHOUT SYNCING"
+msgstr ""
 
 msgid "GAME COLLECTION SETTINGS"
 msgstr "게임 컬렉션 설정"
@@ -1068,6 +1513,27 @@ msgstr "사용자 데이터 백업"
 msgid "NO DEVICE FOUND"
 msgstr "장치를 찾을 수 없음"
 
+msgid "Unable to download"
+msgstr ""
+
+msgid "File not found"
+msgstr ""
+
+msgid "Unsupported document"
+msgstr ""
+
+msgid "ON"
+msgstr "켜짐"
+
+msgid "OFF"
+msgstr "꺼짐"
+
+msgid "Nothing playing"
+msgstr ""
+
+msgid "LIVE"
+msgstr ""
+
 msgid "CONTROLLER SETTINGS"
 msgstr "컨트롤러 설정"
 
@@ -1088,6 +1554,37 @@ msgstr "컨트롤러 #%i"
 msgid "P%i'S CONTROLLER"
 msgstr "P%i 컨트롤러"
 
+#, c-format
+msgid "GUN #%i"
+msgstr ""
+
+msgid "RED"
+msgstr "빨간색"
+
+msgid "ORANGE"
+msgstr ""
+
+msgid "YELLOW"
+msgstr ""
+
+msgid "GREEN"
+msgstr "초록색"
+
+msgid "CYAN"
+msgstr ""
+
+msgid "BLUE"
+msgstr "파란색"
+
+msgid "PURPLE"
+msgstr ""
+
+msgid "PINK"
+msgstr ""
+
+msgid "WHITE"
+msgstr "하얀색"
+
 msgid "CONTROLLER MAPPING"
 msgstr "컨트롤러 맵핑"
 
@@ -1101,15 +1598,6 @@ msgstr ""
 "의 위치를 기준으로 매핑하며, 실제 레이블은 아닙니다. 단축키에 대한 특수키가 "
 "없는 경우 선택 버튼을 사용합니다. 아무 키나 눌러서 없는 버튼/스틱을 모두 건너"
 "뜁니다. 완료되면 아래 버튼을 눌러 확인합니다."
-
-msgid "SINDEN GUN SETTINGS"
-msgstr "신덴 건 설정"
-
-msgid "WIIMOTE GUN SETTINGS"
-msgstr "위모트 건 설정"
-
-msgid "STEAMDECK MOUSE/GUN SETTINGS"
-msgstr "스팀덱 마우스/건 설정"
 
 msgid "BLUETOOTH"
 msgstr "블루투스"
@@ -1138,12 +1626,6 @@ msgstr "컨트롤러 활동 표시"
 msgid "SHOW CONTROLLER BATTERY LEVEL"
 msgstr "컨트롤러 배터리 수준 표시"
 
-msgid "SHOW GUN NOTIFICATIONS"
-msgstr ""
-
-msgid "DRAW GUN CROSSHAIR"
-msgstr "건 십자선 그리기"
-
 msgid "BEHAVIOR"
 msgstr "동작"
 
@@ -1156,11 +1638,102 @@ msgstr "조이스틱 단축키를 나가기로 제한"
 msgid "GLOBAL HOTKEYS"
 msgstr "글로벌 단축키"
 
+msgid "TRACKBALLS AND SPINNERS"
+msgstr ""
+
+msgid "LIGHTGUNS"
+msgstr ""
+
+msgid "LED HARDWARE"
+msgstr "LED 하드웨어"
+
+msgid "ENABLE LED"
+msgstr "LED 활성화"
+
+msgid "LED MODE"
+msgstr "LED 모드"
+
+msgid "STATIC"
+msgstr "정적"
+
+msgid "RAINBOW"
+msgstr "무지개"
+
+msgid "CHROMA"
+msgstr "채도"
+
+msgid "PULSE"
+msgstr "파형"
+
+msgid "BATTERY"
+msgstr ""
+
+msgid "BATTERY LEVELS"
+msgstr ""
+
+msgid "EDIT BATTERY LEVELS"
+msgstr ""
+
+msgid "COLOR PRESET"
+msgstr ""
+
+msgid "CUSTOM"
+msgstr "커스텀"
+
+msgid "LED BRIGHTNESS"
+msgstr "LED 밝기"
+
 msgid "default"
 msgstr "기본"
 
 msgid "NOT CONNECTED"
 msgstr "연결되지 않음"
+
+msgid "NUMBER OF LEVELS"
+msgstr ""
+
+#, c-format
+msgid "LEVEL %i"
+msgstr ""
+
+msgid "FROM BATTERY LEVEL"
+msgstr ""
+
+msgid "COLOR"
+msgstr ""
+
+msgid "EFFECT"
+msgstr ""
+
+msgid "FIXED"
+msgstr ""
+
+msgid "BLINK"
+msgstr ""
+
+msgid "CHARGER PLUGGED IN"
+msgstr ""
+
+msgid "PULSE LEVEL COLOR"
+msgstr ""
+
+msgid "LEVEL COLOR"
+msgstr ""
+
+msgid "BLINKING GREEN"
+msgstr ""
+
+msgid "PULSING GREEN"
+msgstr ""
+
+msgid "WHILE CHARGING"
+msgstr ""
+
+msgid "WHEN FULL"
+msgstr ""
+
+msgid "RESET TO DEFAULT"
+msgstr ""
 
 msgid "SOUTH"
 msgstr "↓"
@@ -1210,7 +1783,28 @@ msgstr "단축키"
 msgid "DEFAULT"
 msgstr "기본"
 
-msgid "NO DEVICE FOUND (JAMMASD, IPAC, ...)"
+msgid "SHOW GUN NOTIFICATIONS"
+msgstr "총 알림 표시"
+
+msgid "DRAW GUN CROSSHAIR"
+msgstr "건 십자선 그리기"
+
+msgid "SPECIFIC GUNS OPTIONS"
+msgstr ""
+
+msgid "SINDEN GUN SETTINGS"
+msgstr "신덴 건 설정"
+
+msgid "WIIMOTE GUN SETTINGS"
+msgstr "위모트 건 설정"
+
+msgid "STEAMDECK MOUSE/GUN SETTINGS"
+msgstr "스팀덱 마우스/건 설정"
+
+msgid "AUTO"
+msgstr "자동"
+
+msgid "NO DEVICE FOUND (JAMMASD, IPAC...)"
 msgstr "장치를 찾을 수 없음 (JAMMASD, IPAC 등)"
 
 msgid "DECLARE A NEW GLOBAL HOTKEY"
@@ -1225,11 +1819,32 @@ msgstr "글로벌 핫키가 감지되지 않았"
 msgid "MORE THAN ONE GLOBAL HOTKEY DETECTED"
 msgstr "두 개 이상의 글로벌 핫키가 감지되었음"
 
+msgid "DECLARE A NEW TRACKBALL"
+msgstr ""
+
+msgid "DECLARE A NEW SPINNER"
+msgstr ""
+
+msgid "TRACKBALLS"
+msgstr ""
+
+msgid "USER DEFINED"
+msgstr ""
+
+msgid "DO YOU WANT TO REMOVE THIS TRACKBALL"
+msgstr ""
+
+msgid "SPINNERS"
+msgstr ""
+
+msgid "DO YOU WANT TO REMOVE THIS SPINNER"
+msgstr ""
+
+msgid "YOU'VE 8 SECONDS TO MOVE THE DEVICE AS MUCH AS POSSIBLE"
+msgstr ""
+
 msgid "BORDER SIZE"
 msgstr "테두리 크기"
-
-msgid "AUTO"
-msgstr "자동"
 
 msgid "THIN"
 msgstr "얇게"
@@ -1254,18 +1869,6 @@ msgstr "숨김"
 
 msgid "BORDER COLOR"
 msgstr "테두리 색상"
-
-msgid "WHITE"
-msgstr "하얀색"
-
-msgid "RED"
-msgstr "빨간색"
-
-msgid "GREEN"
-msgstr "초록색"
-
-msgid "BLUE"
-msgstr "파란색"
 
 msgid "BORDER RATIO"
 msgstr "테두리 비율"
@@ -1348,6 +1951,21 @@ msgstr "왼쪽"
 msgid "RIGHT"
 msgstr "오른쪽"
 
+msgid "PAIR WITH ROMM"
+msgstr ""
+
+msgid "THE PAIRING REQUEST WAS DENIED"
+msgstr ""
+
+msgid "THE PAIRING CODE EXPIRED"
+msgstr ""
+
+msgid "SCAN THE CODE WITH YOUR PHONE, OR OPEN"
+msgstr ""
+
+msgid "WAITING FOR APPROVAL..."
+msgstr ""
+
 msgid "FAVORITE SONGS"
 msgstr "좋아하는 노래"
 
@@ -1369,6 +1987,28 @@ msgstr "슬롯"
 msgid "COPY TO FREE SLOT"
 msgstr "비어있는 슬롯에 복사"
 
+#, c-format
+msgid "LINK %s ACCOUNT"
+msgstr ""
+
+msgid "STARTING THE SERVICE..."
+msgstr ""
+
+msgid "ENTER DETAILS"
+msgstr ""
+
+msgid "THE SERVICE DID NOT ANSWER"
+msgstr ""
+
+msgid "AND ENTER THE CODE"
+msgstr ""
+
+msgid "ACCOUNT LINKED"
+msgstr ""
+
+msgid "LINKING FAILED"
+msgstr ""
+
 msgid "INPUT"
 msgstr "입력"
 
@@ -1377,6 +2017,12 @@ msgstr "수동 입력"
 
 msgid "NO WI-FI NETWORKS FOUND"
 msgstr "Wi-Fi 네트워크를 찾을 수 없음"
+
+msgid "CONNECTED"
+msgstr "연결됨"
+
+msgid "ALREADY CONNECTED"
+msgstr "이미 연결됨"
 
 msgid "SEARCHING WI-FI NETWORKS"
 msgstr "WI-FI 네트워크 검색 중"
@@ -1434,9 +2080,6 @@ msgstr "몬트리올"
 
 msgid "SAO PAULO"
 msgstr "상파울루"
-
-msgid "CUSTOM"
-msgstr "커스텀"
 
 msgid "CUSTOM RELAY SERVER"
 msgstr "커스텀 중계 서버"
@@ -1552,9 +2195,6 @@ msgstr "사용자 평가"
 msgid "VIDEO"
 msgstr "비디오"
 
-msgid "FANART"
-msgstr "팬아트"
-
 msgid "BEZEL (16:9)"
 msgstr "베젤 (16:9)"
 
@@ -1629,6 +2269,30 @@ msgstr "설치/제거할 베젤 선택"
 
 msgid "BEZELS UNINSTALLED SUCCESSFULLY"
 msgstr "베젤이 성공적으로 제거됨"
+
+msgid "DO NOT TURN OFF THIS DEVICE"
+msgstr ""
+
+msgid "MIGRATION IN PROGRESS"
+msgstr ""
+
+msgid "STARTING..."
+msgstr ""
+
+msgid "BATOCERA HAS BEEN INSTALLED TO THE INTERNAL STORAGE."
+msgstr ""
+
+msgid "SHUT DOWN, THEN REMOVE THE SD CARD BEFORE STARTING AGAIN."
+msgstr ""
+
+msgid "SHUT DOWN"
+msgstr ""
+
+msgid "LATER"
+msgstr ""
+
+msgid "check the system/logs directory"
+msgstr ""
 
 msgid "dim"
 msgstr "어둡게"
@@ -1926,9 +2590,6 @@ msgstr "서비스"
 msgid "DMD"
 msgstr "도트 매트릭스 디스플레이 (DMD)"
 
-msgid "SERVER"
-msgstr "서버"
-
 msgid "DMDSERVER (for real dmd)"
 msgstr "DMD서버 (실제 dmd용)"
 
@@ -2013,8 +2674,22 @@ msgstr "사용 가능하면 에뮬레이터 자체 FPS 카운터를 켭니다."
 msgid "VSYNC"
 msgstr "수직 동기화"
 
+msgid "ANTI-ALIASING (MSAA)"
+msgstr "안티앨리어싱 (MSAA)"
+
+msgid "FPS LIMIT"
+msgstr "FPS 제한"
+
 msgid "OVERSCAN"
 msgstr "오버스캔"
+
+msgid "GRAPHICS CARD"
+msgstr ""
+
+msgid ""
+"The card that EmulationStation and games render on. The screen stays on the "
+"card it is plugged into."
+msgstr ""
 
 msgid "USE OMX PLAYER (HARDWARE ACCELERATED)"
 msgstr "OMX 플레이어 사용 (하드웨어 가속)"
@@ -2037,6 +2712,11 @@ msgstr "로그 레벨"
 
 msgid "CREATE A SUPPORT FILE"
 msgstr "지원 파일 만들기"
+
+msgid ""
+"CREATE A SUPPORT FILE? IT INCLUDES LOGS, CONFIGURATION FILES AND SYSTEM "
+"INFORMATION (PASSWORDS ARE MASKED)."
+msgstr ""
 
 msgid "CREATE A SUPPORT FILE? THIS INCLUDES ALL DATA IN YOUR SYSTEM FOLDER."
 msgstr "지원 파일을 만들까요? 이는 시스템 폴더의 모든 데이터를 포함합니다."
@@ -2175,6 +2855,12 @@ msgstr ""
 msgid "CONTROL EMULATIONSTATION WITH FIRST JOYSTICK ONLY"
 msgstr "첫 번째 조이스틱으로만 에뮬레이션스테이션 제어"
 
+msgid "RIGHT ANALOG STICK CHANGES VOLUME"
+msgstr "오른쪽 아날로그 스틱으로 볼륨 조절"
+
+msgid "Move the right stick up/down to raise or lower the audio volume."
+msgstr "오른쪽 스틱을 위아래로 움직여 오디오 볼륨을 높이거나 낮추세요."
+
 msgid "GUN MOVE TOLERENCE"
 msgstr "건 움직임 허용 오차"
 
@@ -2209,6 +2895,16 @@ msgid ""
 msgstr ""
 "완전히 스크렙한 게임 리스트를 스크롤링 할 때 지연을 감소, 부팅 시간 증가"
 
+msgid "DIRECTORY DEPTH TO INDEX"
+msgstr "인덱싱할 디렉토리 구조"
+
+msgid ""
+"Maximum depth scanned inside each ROM folder, to ignore subfolders with many "
+"files."
+msgstr ""
+"각 ROM 폴더 내 최대 정밀 스캔, 이는 파일이 많은 하위 폴더를 무시하기 위함입니"
+"다."
+
 msgid "THREADED LOADING"
 msgstr "스레드된 불러오기"
 
@@ -2222,7 +2918,7 @@ msgid "OPTIMIZE VIDEO VRAM USAGE"
 msgstr "비디오 VRAM 사용 최적화"
 
 msgid "USE FILESYSTEM CACHE"
-msgstr ""
+msgstr "파일 시스템 캐시 사용"
 
 msgid "REBOOT REQUIRED TO APPLY THE NEW CONFIGURATION"
 msgstr "새 구성을 적용하려면 재부팅이 필요함"
@@ -2242,6 +2938,9 @@ msgstr "업데이트 확인"
 msgid "UPDATE TYPE"
 msgstr "업데이트 유형"
 
+msgid "ARCHITECTURE UPDATE"
+msgstr "아키텍쳐 업데이트"
+
 msgid "APPLY UPDATE"
 msgstr "업데이트 적용"
 
@@ -2250,6 +2949,33 @@ msgstr "업데이트 시작"
 
 msgid "UPDATER IS ALREADY RUNNING"
 msgstr "업데이트가 이미 실행 중"
+
+msgid "START LOCAL MEDIA UPDATE"
+msgstr "로컬 미디어 업데이트 시작"
+
+msgid "REALLY UPDATE FROM LOCAL MEDIA?"
+msgstr "정말 로컬 미디어에서 업데이트인가요?"
+
+msgid "SOFTWARE UPDATES VIA TORRENT"
+msgstr "토렌트를 통한 소프트웨어 업데이트"
+
+msgid "SHARE UPDATES VIA TORRENT"
+msgstr "토렌트를 통해 업데이트 공유"
+
+msgid "Torrent update service started"
+msgstr "토렌트 업데이트 서비스 시작됨"
+
+msgid "Torrent update service stopped"
+msgstr "토렌트 업데이트 서비스 중지됨"
+
+msgid "START UPDATE FROM TORRENT FILE"
+msgstr "토렌트 파일에서 업데이트 시작"
+
+msgid "REALLY UPDATE FROM TORRENT FILE ?"
+msgstr "정말 토렌트 파일로 업데이트 하나요?"
+
+msgid "DOWNLOAD STATUS"
+msgstr "다운로드 상태"
 
 msgid "LANGUAGE"
 msgstr "언어"
@@ -2321,8 +3047,27 @@ msgstr "KODI 활성화"
 msgid "LAUNCH KODI AT BOOT"
 msgstr "시작 시 KODI 실행"
 
+msgid "ENABLE ROMM INTEGRATION"
+msgstr ""
+
 msgid "HARDWARE"
 msgstr "하드웨어"
+
+msgid "BATTERY CHARGING"
+msgstr ""
+
+msgid "FAST"
+msgstr ""
+
+msgid "STANDARD"
+msgstr ""
+
+msgid "LONG LIFE"
+msgstr ""
+
+#, c-format
+msgid "Long life charges to about 80% to slow battery wear."
+msgstr ""
 
 msgid "Sets the display's resolution for emulationstation."
 msgstr "에뮬레이션스테이션의 디스플레이 해상도를 설정합니다."
@@ -2335,6 +3080,21 @@ msgstr "오디오 프로파일"
 
 msgid "Available options can change depending on current audio output."
 msgstr "현재의 오디오 출력에 따라 사용 가능한 옵션이 변경될 수 있습니다."
+
+msgid "HDR"
+msgstr "HDR"
+
+msgid "Allows HDR content such as Moonlight HDR streams to the display."
+msgstr ""
+"Moonlight HDR 스트림과 같은 HDR 콘텐츠를 디스플레이로 전송할 수 있게 합니다."
+
+msgid "VARIABLE REFRESH RATE"
+msgstr "가변 주사율"
+
+msgid ""
+"Lets the display follow the frame rate. Turn off if the screen flickers."
+msgstr ""
+"디스플레이가 프레임 레이트를 따라가도록 합니다. 화면이 깜빡이면 끄세요."
 
 msgid "BOOT SPLASH"
 msgstr "스플래시 부팅"
@@ -2356,12 +3116,6 @@ msgstr "게임을 실행하기 전에 바이오스 파일을 확인"
 
 msgid "MULTIMEDIA KEYS"
 msgstr "멀티미디어 키"
-
-msgid "ON"
-msgstr "켜짐"
-
-msgid "OFF"
-msgstr "꺼짐"
 
 msgid "BUTTON LED COLOR"
 msgstr "버튼 LED 색상"
@@ -2402,18 +3156,6 @@ msgstr "켜짐"
 msgid "OVERCLOCK"
 msgstr "오버클럭"
 
-msgid "LED HARDWARE"
-msgstr "LED 하드웨어"
-
-msgid "ENABLE LED"
-msgstr "LED 활성화"
-
-msgid "LED BRIGHTNESS"
-msgstr "LED 밝기"
-
-msgid "STORAGE"
-msgstr "저장소"
-
 msgid "STORAGE DEVICE"
 msgstr "저장 장치"
 
@@ -2437,6 +3179,16 @@ msgstr "네트워크 공유를 접속을 위해선 비밀번호가 필요합니�
 
 msgid "ROOT PASSWORD"
 msgstr "관리자 비밀번호"
+
+msgid "CPU SECURITY MITIGATIONS"
+msgstr "CPU 보안 완화 조치"
+
+msgid ""
+"Disabling mitigations may improve performance on some systems at the cost of "
+"reduced protection against certain CPU vulnerabilities."
+msgstr ""
+"일부 시스템에서는 완화 조치를 비활성화하면 성능이 향상될 수 있지만, 특정 CPU "
+"취약점에 대한 보호 기능이 저하될 수 있습니다."
 
 msgid "LATENCY REDUCTION"
 msgstr "지연시간 개선"
@@ -2469,9 +3221,6 @@ msgstr ""
 msgid "VARIABLE REFRESH RATE (G-SYNC, FREESYNC)"
 msgstr "가변 주사율 (G-SYNC, FREESYNC)"
 
-msgid "VARIABLE REFRESH RATE"
-msgstr "가변 주사율"
-
 msgid ""
 "Don't deviate from core requested timing. G-Sync, FreeSync, HDMI 2.1 VRR."
 msgstr "리퀘스트 타이밍을 벗어나지 마십시오. G-Sync, FreeSync, HDMI 2.1 VRR."
@@ -2485,16 +3234,11 @@ msgstr "현재 설정"
 msgid "BIOS SETTINGS"
 msgstr "바이오스 설정"
 
-msgid "SAVESTATES"
-msgstr "상태저장"
-
 msgid "AUTO SAVE/LOAD"
 msgstr "자동 저장/불러오기"
 
-msgid "Load latest savestate on game launch and savestate when exiting game."
-msgstr ""
-"게임 시작 시 최신 저장 상태를 로드하고, 게임을 종료할 때 저장 상태를 로드합니"
-"다."
+msgid "Load latest savestate on game launch and save state when exiting game."
+msgstr "게임 실행 시 최근 상태저장을 불러오고 종료 시 상태저장합니다."
 
 msgid "INCREMENTAL SAVESTATES"
 msgstr "추가하는 상태저장"
@@ -2791,6 +3535,12 @@ msgstr "음악"
 msgid "FRONTEND MUSIC"
 msgstr "배경 음악"
 
+msgid "LOCAL FILES"
+msgstr ""
+
+msgid "MUSIC SOURCE"
+msgstr ""
+
 msgid "DISPLAY SONG TITLES"
 msgstr "노래 제목 표시"
 
@@ -2821,11 +3571,55 @@ msgstr "탐색 사운드 활성화"
 msgid "ENABLE VIDEO PREVIEW AUDIO"
 msgstr "비디오 미리보기 오디오 활성화"
 
+msgid "LINK ACCOUNT"
+msgstr ""
+
+msgid "LINKED AS"
+msgstr ""
+
+msgid "UNLINK ACCOUNT"
+msgstr ""
+
+msgid "UNLINK THIS ACCOUNT?"
+msgstr ""
+
+msgid "PLAYBACK"
+msgstr ""
+
+msgid "PLAYLIST"
+msgstr ""
+
+msgid "NEXT TRACK"
+msgstr ""
+
+#, c-format
+msgid "UNABLE TO CONNECT TO '%s'"
+msgstr "'%s'에 연결할 수 없음"
+
+msgid "WI-FI NETWORKS"
+msgstr "Wi-Fi 네트워크"
+
+msgid "ADD A WI-FI NETWORK"
+msgstr "Wi-Fi 네트워크 추가"
+
+msgid "WI-FI SSID"
+msgstr "WI-FI SSID"
+
+msgid "WI-FI KEY"
+msgstr "WI-FI 비밀번호"
+
+msgid "USE"
+msgstr "사용"
+
+msgid "FORGET"
+msgstr "제거"
+
+#, c-format
+msgid "ARE YOU SURE YOU WANT TO FORGET '%s' ?"
+msgstr "'%s'을(를) 정말로 제거할까요?"
+
 msgid "IP ADDRESS"
 msgstr "IP 주소"
-
-msgid "CONNECTED"
-msgstr "연결됨"
 
 msgid "INTERNET STATUS"
 msgstr "인터넷 상태"
@@ -2833,26 +3627,20 @@ msgstr "인터넷 상태"
 msgid "HOSTNAME"
 msgstr "호스트 이름"
 
-msgid "ENABLE WIFI"
-msgstr "WIFI 활성화"
+msgid "ENABLE WI-FI"
+msgstr "WI-FI 활성화"
 
-msgid "WIFI SSID"
-msgstr "WIFI SSID"
-
-msgid "WIFI KEY"
-msgstr "WIFI 비밀번호"
-
-msgid "WIFI COUNTRY"
-msgstr "WIFI 국가"
+msgid "WI-FI COUNTRY"
+msgstr "WI-FI 국가"
 
 msgid "N/A"
 msgstr "해당 사항 없음"
 
-msgid "WIFI ENABLED"
-msgstr "WIFI 활성화됨"
+msgid "WI-FI ENABLED"
+msgstr "WI-FI 활성화됨"
 
-msgid "WIFI CONFIGURATION ERROR"
-msgstr "WIFI 구성 오류"
+msgid "WI-FI CONFIGURATION ERROR"
+msgstr "WI-FI 구성 오류"
 
 msgid "QUICK ACCESS"
 msgstr "빠른 연결"
@@ -2916,9 +3704,6 @@ msgstr "정말 종료할까요?"
 
 msgid "AUTO SAVE/LOAD ON GAME LAUNCH"
 msgstr "게임 시작 시 자동 저장/불러오기"
-
-msgid "Load latest save state on game launch and save state when exiting game."
-msgstr "게임 실행 시 최근 상태저장을 불러오고 종료 시 상태저장합니다."
 
 msgid "SHOW CONTROLLER OVERLAYS"
 msgstr "컨트롤러 오버레이 표시"
@@ -2987,7 +3772,7 @@ msgid "NO DRIVE SELECTED"
 msgstr "드라이브가 선택되지 않았"
 
 msgid "Ejecting..."
-msgstr "꺼내는 중..."
+msgstr "꺼내는 중…"
 
 msgid "EDIT METADATA"
 msgstr "메타데이터 편집"
@@ -3022,13 +3807,6 @@ msgstr "연결 해제"
 
 msgid "CONNECT"
 msgstr "연결"
-
-msgid "FORGET"
-msgstr "제거"
-
-#, c-format
-msgid "ARE YOU SURE YOU WANT TO FORGET '%s' ?"
-msgstr "'%s'을(를) 정말로 제거할까요?"
 
 #, c-format
 msgid "ARE YOU SURE YOU WANT TO CONNECT TO '%s' ?"
@@ -3221,7 +3999,7 @@ msgstr "박스 경로 입력"
 msgid "Fan art"
 msgstr "팬아트"
 
-msgid "enter path to fanart"
+msgid "enter path to fan art"
 msgstr "팬아트 경로 입력"
 
 msgid "Title shot"
@@ -3357,7 +4135,7 @@ msgid "Md5 checksum"
 msgstr "MD5 체크섬"
 
 msgid "how long the game has been played in total (seconds)"
-msgstr "전체 게임 실행 시간 (초)"
+msgstr "게임이 진행된 전체 시간(초)"
 
 msgid "Languages"
 msgstr "언어"
@@ -3384,16 +4162,19 @@ msgid "Screenscraper Game ID"
 msgstr "스크린스크래퍼 게임 아이디"
 
 msgid "MultiDisk"
-msgstr ""
+msgstr "멀티디스크"
 
 msgid "Loading system config..."
-msgstr "시스템 구성 불러오는 중..."
+msgstr "시스템 구성 불러오는 중…"
 
 msgid "SAVING METADATA. PLEASE WAIT..."
-msgstr "메타데이터를 저장하는 중입니다. 잠시만 기다려 주세요..."
+msgstr "메타데이터를 저장하는 중입니다. 잠시만 기다려 주세요…"
 
 msgid "DO YOU WANT TO SWITCH THE SCREEN ?"
 msgstr "스크린 전환을 원하나요?"
+
+msgid "Local files"
+msgstr ""
 
 msgid "all games"
 msgstr "모든 게임"
@@ -3413,7 +4194,7 @@ msgstr "4인 플레이"
 msgid "never played"
 msgstr "미실행 게임"
 
-msgid "retroachievements"
+msgid "RetroAchievements"
 msgstr "레트로도전과제"
 
 msgid "arcade"
@@ -3456,9 +4237,9 @@ msgid "Various"
 msgstr "다수"
 
 #, c-format
-msgid "This collection contains %i game:%s"
-msgid_plural "This collection contains %i games, including:%s"
-msgstr[0] "현재 컬렉션에는 %i 개의 게임이 포함되어 있음:%s"
+msgid "This collection contains %i game: %s"
+msgid_plural "This collection contains %i games, including: %s"
+msgstr[0] "현재 컬렉션에는 %i 개의 게임이 포함되어 있음: %s"
 
 msgid "INVALID CONTENT"
 msgstr "잘못된 콘텐츠"
@@ -3482,6 +4263,9 @@ msgstr "좋아요"
 
 msgid "DISLIKED"
 msgstr "싫어요"
+
+msgid "SCROLL"
+msgstr ""
 
 msgid "UPDATE AVAILABLE"
 msgstr "업데이트 가능"
@@ -3507,11 +4291,14 @@ msgstr "코어 누락"
 msgid "UKNOWN ERROR"
 msgstr "알 수 없는 오류"
 
+msgid "Checking for latest upgrade script..."
+msgstr "최신 업그레이드 스크립트를 확인 중..."
+
 msgid "Collections"
 msgstr "컬렉션"
 
 msgid "Searching for devices..."
-msgstr "장치를 검색 중..."
+msgstr "장치를 검색 중…"
 
 msgid "FORMATTING DEVICE"
 msgstr "포맷 장치"
@@ -3573,11 +4360,98 @@ msgstr "트랙볼"
 msgid "SPINNER"
 msgstr "스피너"
 
+msgid "DOWNLOADED"
+msgstr ""
+
 msgid "HAVING MEDIAS"
 msgstr "미디어 있음"
 
 msgid "MISSING MEDIAS"
 msgstr "미디어 누락"
+
+msgid "LAST SYNC"
+msgstr ""
+
+msgid "ROMM LIBRARY"
+msgstr ""
+
+msgid "CANCELLED"
+msgstr ""
+
+msgid "SYNC INTERRUPTED"
+msgstr ""
+
+msgid "MEDIA DOWNLOADED AGAIN"
+msgstr ""
+
+msgid "SYNCHRONIZATION CANCELLED"
+msgstr ""
+
+msgid "NOT CONFIGURED"
+msgstr ""
+
+msgid "AUTHORIZATION REJECTED, PAIR THIS DEVICE AGAIN"
+msgstr ""
+
+msgid "SERVER UNREACHABLE"
+msgstr ""
+
+msgid "INVALID SERVER RESPONSE"
+msgstr ""
+
+msgid "SYNC FAILED"
+msgstr ""
+
+msgid "SYNCHRONIZING GAMES"
+msgstr ""
+
+msgid "UPDATING GAMES"
+msgstr ""
+
+msgid "UNABLE TO WRITE THE LIBRARY CACHE"
+msgstr ""
+
+msgid "SYNC INCOMPLETE"
+msgstr ""
+
+msgid "ROMM LIBRARY UPDATED"
+msgstr ""
+
+msgid "ROMM COLLECTIONS UPDATED"
+msgstr ""
+
+msgid "DOWNLOADING MEDIA"
+msgstr ""
+
+msgid "ROMM MEDIA DOWNLOADED"
+msgstr ""
+
+msgid "A FOLDER WITH THIS NAME ALREADY EXISTS"
+msgstr ""
+
+msgid "A FILE WITH THIS NAME ALREADY EXISTS"
+msgstr ""
+
+msgid "DOWNLOAD FAILED"
+msgstr ""
+
+msgid "INSTALLATION FAILED"
+msgstr ""
+
+msgid "THIS GAME IS NOT AVAILABLE ON ROMM"
+msgstr ""
+
+msgid "THIS DEVICE IS NOT PAIRED WITH ROMM"
+msgstr ""
+
+msgid "UNABLE TO CREATE FOLDER"
+msgstr ""
+
+msgid "THIS GAME IS NOT IN ROMM"
+msgstr ""
+
+msgid "ROMM IS NOT CONFIGURED"
+msgstr ""
 
 msgid "SEARCHING RETROACHIEVEMENTS"
 msgstr "레트로도전과제 검색 중"
@@ -3597,11 +4471,8 @@ msgstr "스크린 리더 비활성화"
 msgid "ENABLED"
 msgstr "활성화"
 
-msgid "up/down"
-msgstr "위/아래"
-
 msgid "WORKING..."
-msgstr "작업 중..."
+msgstr "작업 중…"
 
 msgid "accept"
 msgstr "동의"
@@ -3640,7 +4511,7 @@ msgstr "%s 연결됨"
 msgid "%s disconnected"
 msgstr "%s 연결 해제됨"
 
-msgid "SHIFTS FOR UPPER,LOWER, AND SPECIAL"
+msgid "SHIFTS FOR UPPER, LOWER, AND SPECIAL"
 msgstr "대문자, 소문자, 특수문자를 위한 시프트 키"
 
 msgid "ALT GR"
@@ -3826,7 +4697,7 @@ msgstr ""
 "목표물을 쏘아 보정"
 
 msgid "Reloaded the games list..."
-msgstr "게임 목록을 다시 불러옴..."
+msgstr "게임 목록을 다시 불러옴…"
 
 msgid "GAME DRIVE DETECTED"
 msgstr "게임 드라이브 감지됨"
@@ -3850,7 +4721,7 @@ msgid "(This will also apply on future boots)"
 msgstr "(이 사항은 향후 출시될 부츠에도 적용됨)"
 
 msgid "Merge requested... Please wait."
-msgstr "병합 요청됨... 잠시 기다려 주세요."
+msgstr "병합 요청됨… 잠시 기다려 주세요."
 
 msgid "MERGE FAILED"
 msgstr "병합 실패"
@@ -3865,10 +4736,10 @@ msgid "NO, IGNORE FOREVER"
 msgstr "아니오, 영원히 무시합니다"
 
 msgid "Adding drive to ignore list..."
-msgstr "무시 목록에 드라이브를 추가하는 중..."
+msgstr "무시 목록에 드라이브를 추가하는 중…"
 
 msgid "YES, MERGE DRIVE"
-msgstr ""
+msgstr "네, 병합 드라이브"
 
 msgid "NEW DRIVE DETECTED"
 msgstr "새로운 드라이브가 감지되었음"
@@ -3880,7 +4751,7 @@ msgid "(ALL EXISTING DATA WILL BE ERASED)"
 msgstr "(기존 데이터는 모두 삭제됨)"
 
 msgid "Starting format process..."
-msgstr "포맷 프로세스 시작 중..."
+msgstr "포맷 프로세스 시작 중…"
 
 msgid "FORMAT FAILED"
 msgstr "포맷 실패하였음"
@@ -3932,6 +4803,30 @@ msgid "%d second ago"
 msgid_plural "%d seconds ago"
 msgstr[0] "%d 초 전"
 
+#, c-format
+msgid "%s IS OFFLINE"
+msgstr ""
+
+#, c-format
+msgid "%s : NOTHING TO PLAY IN THIS PLAYLIST"
+msgstr ""
+
+#, c-format
+msgid "%s IS NOT ANSWERING"
+msgstr ""
+
+#~ msgid "up/down"
+#~ msgstr "위/아래"
+
+#~ msgid ""
+#~ "Load latest savestate on game launch and savestate when exiting game."
+#~ msgstr ""
+#~ "게임 시작 시 최신 저장 상태를 로드하고, 게임을 종료할 때 저장 상태를 로드"
+#~ "합니다."
+
+#~ msgid "FANART"
+#~ msgstr "팬아트"
+
 #~ msgid "BUILD IMAGE CACHE"
 #~ msgstr "이미지 캐시 생성"
 
@@ -3948,7 +4843,7 @@ msgstr[0] "%d 초 전"
 #~ msgstr "이 드라이브의 게임들을 지금 병합할까요?"
 
 #~ msgid "Merging drive... Please wait."
-#~ msgstr "드라이브 병합 중... 잠시 기다려 주세요."
+#~ msgstr "드라이브 병합 중… 잠시 기다려 주세요."
 
 #~ msgid "New drive content will be available after games list is refreshed..."
 #~ msgstr ""
@@ -3969,9 +4864,6 @@ msgstr[0] "%d 초 전"
 
 #~ msgid "SCRAPER SETTINGS"
 #~ msgstr "스크랩 설정"
-
-#~ msgid "ACCOUNT"
-#~ msgstr "계정"
 
 #~ msgid "THE USER INTERFACE MODE IS NOW UNLOCKED"
 #~ msgstr "사용자 인터페이스 모드가 사용 해제됨"

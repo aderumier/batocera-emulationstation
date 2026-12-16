@@ -1,4 +1,5 @@
 #include "SystemData.h"
+#include "romm/RommCatalog.h"
 
 #include "SystemConf.h"
 #include "utils/FileSystemUtil.h"
@@ -45,7 +46,7 @@ static std::map<std::string, std::function<BindableProperty(SystemData*)>> prope
 	{ "manufacturer",		[] (SystemData* sys) { return sys->getSystemMetadata().manufacturer; } },
 	{ "theme",				[] (SystemData* sys) { return sys->getThemeFolder(); } },
 	{ "releaseYear",		[] (SystemData* sys) { return sys->getSystemMetadata().releaseYear <= 0 ? std::string() : std::to_string(sys->getSystemMetadata().releaseYear); } },
-	{ "hardwareType",		[] (SystemData* sys) { return sys->getSystemMetadata().hardwareType; } },
+	{ "hardwareType",		[] (SystemData* sys) { return sys->getSystemMetadata().hardwareType.empty()?"system": sys->getSystemMetadata().hardwareType; } },
 	{ "command",			[] (SystemData* sys) { return sys->getSystemEnvData()->mLaunchCommand; } },
 	{ "group",				[] (SystemData* sys) { return sys->getSystemEnvData()->mGroup; } },		
 	{ "collection",			[] (SystemData* sys) { return sys->isCollection(); } },		
@@ -100,13 +101,19 @@ SystemData::SystemData(const SystemMetadata& meta, SystemEnvironmentData* envDat
 		std::unordered_map<std::string, FileData*> fileMap;
 		fileMap[mEnvData->mStartPath] = mRootFolder;
 
+		int indexDepth = getIndexDirectoryDepth();
 		if (!Settings::ParseGamelistOnly())
 		{
-			populateFolder(mRootFolder, fileMap);
+			populateFolder(mRootFolder, fileMap, 0, indexDepth);
+
+			// RomM games not present on disk (no-op unless RomM is enabled and synchronized)
+			if (Romm::RommCatalog::isActive())
+				Romm::RommCatalog::inject(this, fileMap, false);
 
 			if (!UIModeController::LoadEmptySystems())
 			{
-				if (mRootFolder->getChildren().size() == 0)
+				// With a depth limit, games may only be known from gamelist.xml : check after parsing it
+				if (mRootFolder->getChildren().size() == 0 && indexDepth == 0)
 					return;
 
 				if (mHidden && !Settings::HiddenSystemsShowGames())
@@ -121,6 +128,13 @@ SystemData::SystemData(const SystemMetadata& meta, SystemEnvironmentData* envDat
 
 			parseGamelist(this, fileMap);
 		}
+
+		// ParseGamelistOnly mode : the disk is not scanned, add RomM games once gamelist.xml is known
+		if (Settings::ParseGamelistOnly() && Romm::RommCatalog::isActive())
+			Romm::RommCatalog::inject(this, fileMap, true);
+
+    if (indexDepth > 0 && !Settings::ParseGamelistOnly() && !UIModeController::LoadEmptySystems() && mRootFolder->getChildren().size() == 0)
+      return;
 		
 		if (Settings::RemoveMultiDiskContent() || Settings::BuildMultiDiskContentCache())
 			removeMultiDiskContent(fileMap);
@@ -197,20 +211,27 @@ void SystemData::removeMultiDiskContent(std::unordered_map<std::string, FileData
 		{
 			if (it->getType() == GAME && it->hasContentFiles())
 			{
+				std::string stamp = "mtime:" + std::to_string(
+					(long long)Utils::FileSystem::getFileModificationDate(it->getPath()).getTime());
+
+				bool fromCache = false;
+
 				std::string json = loadFromJson ? it->getMetadata().get("multidisk") : "";
 				if (!json.empty())
 				{
 					rapidjson::Document doc;
 					doc.Parse(json.c_str());
 
-					if (doc.IsArray())
+					if (doc.IsArray() && doc.Size() > 0 && doc[0].IsString() && stamp == doc[0].GetString())
 					{
+						fromCache = true;
+
 						for (auto& v : doc.GetArray())
 						{
 							if (v.IsString())
 							{
 								std::string file = v.GetString();
-								if (Utils::String::endsWith(file, "/"))
+								if (Utils::String::startsWith(file, "mtime:") || Utils::String::endsWith(file, "/"))
 									continue;
 
 								file = Utils::FileSystem::getAbsolutePath(file, relativeTo);
@@ -219,12 +240,13 @@ void SystemData::removeMultiDiskContent(std::unordered_map<std::string, FileData
 						}
 					}
 				}
-				else
+				if (!fromCache)
 				{
 					rapidjson::Document doc;
 					doc.SetArray();
 
 					auto& allocator = doc.GetAllocator();
+					doc.PushBack(rapidjson::Value(stamp.c_str(), allocator), allocator);
 
 					for (auto ct : it->getContentFiles())
 					{
@@ -287,7 +309,19 @@ void SystemData::setIsGameSystemStatus()
 	mIsGameSystem = (mMetadata.name != "retropie" && mMetadata.name != "retrobat");
 }
 
-void SystemData::populateFolder(FolderData* folder, std::unordered_map<std::string, FileData*>& fileMap)
+int SystemData::getIndexDirectoryDepth()
+{
+	// Global value depth of subfolders to index under roms/<system> (0 = unlimited by default)
+	int maxDepth = Settings::IndexDirectoryDepth();
+	// Per-system override
+	auto sysDepth = Settings::getInstance()->getString(getName() + ".IndexDirectoryDepth");
+	if (!sysDepth.empty() && sysDepth != "auto")
+		maxDepth = Utils::String::toInteger(sysDepth);
+
+	return maxDepth > 0 ? maxDepth : 0;
+}
+
+void SystemData::populateFolder(FolderData* folder, std::unordered_map<std::string, FileData*>& fileMap, int depth, int maxDepth)
 {
 	const std::string& folderPath = folder->getPath();
 
@@ -386,8 +420,12 @@ void SystemData::populateFolder(FolderData* folder, std::unordered_map<std::stri
 			if (mMetadata.name == "vpinball" && fn == "roms")
 				continue;			
 
+			// Index subfolder depth limit (maxDepth = 2 -> roms/<system>/<game>/<subfolder>/ is scanned, nothing deeper)
+			if (maxDepth > 0 && depth >= maxDepth)
+				continue;
+
 			FolderData* newFolder = new FolderData(filePath, this);
-			populateFolder(newFolder, fileMap);
+			populateFolder(newFolder, fileMap, depth + 1, maxDepth);
 
 			//ignore folders that do not contain games
 			if(newFolder->getChildren().size() == 0)
@@ -520,7 +558,7 @@ void SystemData::createGroupedSystems()
 				SystemData* syss = *item.second.cbegin();
 				md.manufacturer = syss->getSystemMetadata().manufacturer;
 				md.releaseYear = syss->getSystemMetadata().releaseYear;
-				md.hardwareType = "system";
+				md.hardwareType = syss->getSystemMetadata().hardwareType;
 			}
 
 			system = new SystemData(md, envData, nullptr, false, true);
@@ -572,8 +610,8 @@ void SystemData::createGroupedSystems()
 					games_counter = childSystem->getGameCountInfo()->totalGames;
 
 					snprintf(trstring, 1024, ngettext(
-						"This collection contains %i game:%s",
-						"This collection contains %i games, including:%s", games_counter), games_counter, games_list.c_str());
+						"This collection contains %i game: %s",
+						"This collection contains %i games, including: %s", games_counter), games_counter, games_list.c_str());
 
 					folder->setMetadata(MetaDataId::Desc, std::string(trstring));
 				}
@@ -894,6 +932,9 @@ bool SystemData::loadConfig(Window* window)
 
 	loadAdditionnalConfig(systemList);
 
+	// Reads the RomM settings and library snapshot (no-op unless RomM is enabled)
+	Romm::RommCatalog::prepare(systemList);
+
 	std::vector<std::string> systemsNames;
 
 	int systemCount = 0;
@@ -1171,7 +1212,8 @@ SystemData* SystemData::loadSystem(pugi::xml_node system, bool fullMode)
 		return nullptr;
 	}
 
-	if (fullMode && !UIModeController::LoadEmptySystems() && !Utils::FileSystem::exists(path))
+	// A missing folder is fine when RomM has games for this system: it is created by the first download
+	if (fullMode && !UIModeController::LoadEmptySystems() && !Utils::FileSystem::exists(path) && !Romm::RommCatalog::hasGamesFor(md.name))
 	{
 		LOG(LogError) << "System \"" << md.name << "\" path does not exist !";
 		return nullptr;
@@ -1427,29 +1469,19 @@ unsigned int SystemData::getGameCount() const
 
 SystemData* SystemData::getRandomSystem()
 {
-	//  this is a bit brute force. It might be more efficient to just to a while (!gameSystem) do random again...
-	unsigned int total = sSystemVector.count([](auto sys) { return sys->isGameSystem(); });
+	// Only pick among systems actually shown in the system view. Hidden systems and systems
+	// merged into a group are present in sSystemVector but not in the carousel, and setting
+	// the cursor to one of them silently does nothing (IList::setCursor returns false).
+	std::vector<SystemData*> visibleSystems;
 
-	// get random number in range
-	int target = Randomizer::random(total);
-	//int target = (int)Math::round((std::rand() / (float)RAND_MAX) * (total - 1));
-	for (auto it = sSystemVector.cbegin(); it != sSystemVector.cend(); it++)
-	{
-		if ((*it)->isGameSystem())
-		{
-			if (target > 0)
-			{
-				target--;
-			}
-			else
-			{
-				return (*it);
-			}
-		}
-	}
+	for (auto system : sSystemVector)
+		if (system->isGameSystem() && system->isVisible())
+			visibleSystems.push_back(system);
 
-	// if we end up here, there is no valid system
-	return NULL;
+	if (visibleSystems.empty())
+		return nullptr;
+
+	return visibleSystems[Randomizer::random((int)visibleSystems.size())];
 }
 
 FileData* SystemData::getRandomGame()
@@ -2301,6 +2333,15 @@ BindableProperty SystemData::getProperty(const std::string& name)
 			return BindableProperty(clockBuf, BindablePropertyType::String);
 		}
 
+		return BindableProperty::EmptyString;
+	}
+
+	if (name == "lastPlayedDateTime")
+	{
+		Utils::Time::DateTime dt = info->lastPlayedDate;
+		if (dt.getTime() != 0)
+			return info->lastPlayedDate;
+		
 		return BindableProperty::EmptyString;
 	}
 

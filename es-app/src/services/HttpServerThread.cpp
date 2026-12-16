@@ -1,4 +1,6 @@
 #include "HttpServerThread.h"
+#include "romm/RommConfig.h"
+#include "romm/RommSync.h"
 #include "httplib.h"
 #include "Log.h"
 
@@ -19,11 +21,19 @@
 #include "HttpApi.h"
 #include "Settings.h"
 #include "ApiSystem.h"
+#include "Scripting.h"
 
 #include "ThreadedHasher.h"
 #include "scrapers/ThreadedScraper.h"
 #include "guis/GuiUpdate.h"
+#ifdef BATOCERA
+#include "controlcenter/ControlCenterApp.h"
+#endif
 #include "ContentInstaller.h"
+#include "InputManager.h"
+#include "AudioManager.h"
+#include "streaming/MusicService.h"
+#include <fstream>
 
 /* 
 
@@ -34,11 +44,28 @@ GET  /restart
 GET  /quit
 GET  /emukill
 GET  /reloadgames
+GET  /romm_sync                                                 -> RomM "SYNCHRONIZE NOW" (?full=1 : FULL RESYNC). 200 started, 409 already running, 503 RomM not enabled or not paired
 POST /messagebox												-> body must contain the message text as text/plain
 POST /notify													-> body must contain the message text as text/plain
 POST /launch													-> body must contain the exact file path as text/plain
+POST /input														-> body must contain an input name (left, right, up, down, a, b...) as text/plain
 GET  /runningGame
 GET  /isIdle
+
+Music APIs (batocera)
+-----------------
+GET  /music														-> what plays, the source, the volumes
+GET  /music/cover												-> the cover of a local file
+POST /music/toggle|next|previous
+GET  /music/sources
+POST /music/source												-> body : a source id
+GET  /music/playlists
+POST /music/playlist											-> body : a playlist id
+POST /music/volume												-> body : 0 to 100, +5 or -5
+POST /music/ingamevolume										-> body : the same, for the streams that keep playing in games
+POST /music/ingames												-> body : 1 or 0, keep the streams playing in games
+GET  /music/queue												-> the tracks that follow, as a control center gallery
+POST /music/skipto												-> body : an index of /music/queue
 
 System/Games APIS
 -----------------
@@ -89,6 +116,25 @@ HttpServerThread::~HttpServerThread()
 	delete mThread;
 }
 
+int HttpServerThread::localGet(const std::string& path, std::string& body, std::string& etag)
+{
+	httplib::Client client("127.0.0.1", 1234);
+	client.set_connection_timeout(1);
+	client.set_read_timeout(2);
+
+	httplib::Headers headers;
+	if (!etag.empty())
+		headers.emplace("If-None-Match", etag);
+
+	auto res = client.Get(path.c_str(), headers);
+	if (!res)
+		return 0;
+
+	body = res->body;
+	etag = res->get_header_value("ETag");
+	return res->status;
+}
+
 static std::map<std::string, std::string> mimeTypes = 
 {
 	{ "txt", "text/plain" },
@@ -137,10 +183,25 @@ static bool isAllowed(const httplib::Request& req, httplib::Response& res)
 	return true;
 }
 
+static void setPolledContent(const httplib::Request& req, httplib::Response& res, const std::string& content, const char* contentType)
+{
+	std::string etag = "\"" + std::to_string(std::hash<std::string>()(content)) + "\"";
+	res.set_header("ETag", etag);
+
+	if (req.get_header_value("If-None-Match") == etag)
+		res.status = 304;
+	else
+		res.set_content(content, contentType);
+}
+
 void HttpServerThread::run()
 {
 	mHttpServer = new httplib::Server();
-
+	
+	mHttpServer->new_task_queue = [] {
+		return new httplib::ThreadPool(2, CPPHTTPLIB_THREAD_POOL_COUNT);
+	};
+	
 	mHttpServer->Get("/", [=](const httplib::Request & req, httplib::Response &res) 
 	{
 		if (!isAllowed(req, res))
@@ -268,6 +329,25 @@ void HttpServerThread::run()
 		res.set_content(HttpApi::getSystemList(), "application/json");
 	});
 
+#ifdef BATOCERA
+	mHttpServer->Get("/controlcenter", [this](const httplib::Request& req, httplib::Response& res)
+	{
+		if (!isAllowed(req, res))
+			return;
+
+		if (FileData::GetRunningGame() != nullptr || !canShowControlCenterInProcess())
+		{
+			res.set_content("{\"msg\":\"NOT IN FRONT\"}", "application/json");
+			res.status = 409;
+			return;
+		}
+
+		Window* window = mWindow;
+		mWindow->postToUiThread([window]() { toggleControlCenterInProcess(window); });
+		res.set_content("{\"msg\":\"OK\"}", "application/json");
+	});
+#endif
+
 	mHttpServer->Get("/runningGame", [](const httplib::Request& req, httplib::Response& res)
 	{
 		if (!isAllowed(req, res))
@@ -280,8 +360,221 @@ void HttpServerThread::run()
 			res.status = 201;
 		}
 		else
-			res.set_content(ret, "application/json");
+			setPolledContent(req, res, ret, "application/json");
 	});
+
+#ifdef BATOCERA
+	mHttpServer->Get("/runningGame/savestates", [](const httplib::Request& req, httplib::Response& res)
+	{
+		if (!isAllowed(req, res))
+			return;
+
+		setPolledContent(req, res, HttpApi::getRunningGameSaveStates(), "application/json");
+	});
+
+	mHttpServer->Get("/runningGame/achievements", [](const httplib::Request& req, httplib::Response& res)
+	{
+		if (!isAllowed(req, res))
+			return;
+
+		setPolledContent(req, res, HttpApi::getRunningGameAchievements(), "application/json");
+	});
+
+	mHttpServer->Get("/runningGame/achievements/summary", [](const httplib::Request& req, httplib::Response& res)
+	{
+		if (!isAllowed(req, res))
+			return;
+
+		setPolledContent(req, res, HttpApi::getRunningGameAchievementsSummary(), "text/plain");
+	});
+
+	// body: the slot to start again from, as listed above
+	mHttpServer->Post("/runningGame/savestates/load", [](const httplib::Request& req, httplib::Response& res)
+	{
+		if (!isAllowed(req, res))
+			return;
+
+		if (!FileData::restartRunningGameAtState(atoi(req.body.c_str())))
+		{
+			res.set_content("{\"msg\":\"NO SUCH STATE\"}", "application/json");
+			res.status = 404;
+			return;
+		}
+
+		res.set_content("{\"msg\":\"OK\"}", "application/json");
+	});
+
+	// The music the control center drives. While a game runs the UI thread waits for it :
+	// the streams are driven from here then, the local music has stopped anyway
+	auto onAudio = [this](const std::function<void()>& func)
+	{
+		if (FileData::GetRunningGame() != nullptr)
+			func();
+		else
+			mWindow->postToUiThread([func]() { func(); });
+	};
+
+	auto ok = [](httplib::Response& res) { res.set_content("{\"msg\":\"OK\"}", "application/json"); };
+
+	mHttpServer->Get("/music", [](const httplib::Request& req, httplib::Response& res)
+	{
+		if (!isAllowed(req, res))
+			return;
+
+		setPolledContent(req, res, HttpApi::getMusicInfo(), "application/json");
+	});
+
+	mHttpServer->Get("/music/cover", [](const httplib::Request& req, httplib::Response& res)
+	{
+		if (!isAllowed(req, res))
+			return;
+
+		std::string cover = AudioManager::getInstance()->getMusicInfo().cover;
+		if (cover.empty() || Utils::String::startsWith(cover, "http") || !Utils::FileSystem::exists(cover))
+		{
+			res.status = 404;
+			return;
+		}
+
+		std::ifstream file(cover, std::ios::binary);
+		std::string data((std::istreambuf_iterator<char>(file)), std::istreambuf_iterator<char>());
+		res.set_content(data, Utils::String::toLower(Utils::FileSystem::getExtension(cover)) == ".png" ? "image/png" : "image/jpeg");
+	});
+
+	mHttpServer->Post(R"(/music/(toggle|next|previous))", [onAudio, ok](const httplib::Request& req, httplib::Response& res)
+	{
+		if (!isAllowed(req, res))
+			return;
+
+		std::string action = req.matches[1];
+		onAudio([action]
+		{
+			auto audio = AudioManager::getInstance();
+			if (action == "toggle")
+				audio->togglePause();
+			else if (action == "next")
+				audio->nextSong();
+			else
+				audio->previousSong();
+		});
+		ok(res);
+	});
+
+	mHttpServer->Post("/music/skipto", [ok](const httplib::Request& req, httplib::Response& res)
+	{
+		if (!isAllowed(req, res))
+			return;
+
+		auto service = MusicService::getSelected();
+		if (service != nullptr)
+			service->skipTo(atoi(req.body.c_str()));
+		ok(res);
+	});
+
+	mHttpServer->Get("/music/sources", [](const httplib::Request& req, httplib::Response& res)
+	{
+		if (!isAllowed(req, res))
+			return;
+
+		res.set_content(HttpApi::getMusicSources(), "application/json");
+	});
+
+	// body : a source id from /music/sources
+	mHttpServer->Post("/music/source", [onAudio, ok](const httplib::Request& req, httplib::Response& res)
+	{
+		if (!isAllowed(req, res))
+			return;
+
+		std::string id = Utils::String::trim(req.body);
+		onAudio([id]
+		{
+			Settings::getInstance()->setString("audio.source", id == "local" ? "" : id);
+			Settings::getInstance()->saveFile();
+			AudioManager::getInstance()->changeSource();
+		});
+		ok(res);
+	});
+
+	mHttpServer->Get("/music/playlists", [](const httplib::Request& req, httplib::Response& res)
+	{
+		if (!isAllowed(req, res))
+			return;
+
+		res.set_content(HttpApi::getMusicPlaylists(), "application/json");
+	});
+
+	// body : a playlist id from /music/playlists
+	mHttpServer->Post("/music/playlist", [onAudio, ok](const httplib::Request& req, httplib::Response& res)
+	{
+		if (!isAllowed(req, res))
+			return;
+
+		std::string id = Utils::String::trim(req.body);
+		onAudio([id]
+		{
+			auto service = MusicService::getSelected();
+			if (service == nullptr)
+				return;
+
+			Settings::getInstance()->setString("audio." + service->getId() + ".playlist", id);
+			Settings::getInstance()->saveFile();
+			service->play(id);
+		});
+		ok(res);
+	});
+
+	// body : 0 to 100, or +5 / -5
+	mHttpServer->Post(R"(/music/(volume|ingamevolume))", [onAudio, ok](const httplib::Request& req, httplib::Response& res)
+	{
+		if (!isAllowed(req, res))
+			return;
+
+		std::string value = Utils::String::trim(req.body);
+		bool ingame = req.matches[1] == "ingamevolume";
+		onAudio([value, ingame]
+		{
+			bool inGame = FileData::GetRunningGame() != nullptr;
+			std::string name = ingame ? "audio.ingame_volume" : "MusicVolume";
+
+			int volume = atoi(value.c_str());
+			if (!value.empty() && (value[0] == '+' || value[0] == '-'))
+				volume += std::min(100, Settings::getInstance()->getInt(name));
+
+			volume = std::max(0, std::min(100, volume));
+			Settings::getInstance()->setInt(name, volume);
+			Settings::getInstance()->saveFile();
+
+			// ES applies the music volume itself, the game holds it : set the stream's
+			auto service = MusicService::getSelected();
+			if (ingame && inGame && service != nullptr)
+				service->setVolume(volume);
+		});
+		ok(res);
+	});
+
+	// body : 1 or 0
+	mHttpServer->Post("/music/ingames", [onAudio, ok](const httplib::Request& req, httplib::Response& res)
+	{
+		if (!isAllowed(req, res))
+			return;
+
+		bool on = Utils::String::trim(req.body) == "1";
+		onAudio([on]
+		{
+			Settings::getInstance()->setBool("audio.stream_in_games", on);
+			Settings::getInstance()->saveFile();
+		});
+		ok(res);
+	});
+
+	mHttpServer->Get("/music/queue", [](const httplib::Request& req, httplib::Response& res)
+	{
+		if (!isAllowed(req, res))
+			return;
+
+		setPolledContent(req, res, HttpApi::getMusicQueue(), "application/json");
+	});
+#endif
 
 	mHttpServer->Get("/isIdle", [](const httplib::Request& req, httplib::Response& res)
 	{
@@ -529,6 +822,29 @@ void HttpServerThread::run()
 		});
 	});
 
+	mHttpServer->Get("/romm_sync", [this](const httplib::Request& req, httplib::Response& res)
+	{
+		if (!isAllowed(req, res))
+			return;
+
+		if (!Romm::RommConfig::load().isUsable())
+		{
+			res.set_content("RomM integration is not enabled or this device is not paired", "text/plain");
+			res.status = 503;
+			return;
+		}
+
+		bool full = req.has_param("full") && req.get_param_value("full") == "1";
+		if (!Romm::RommSync::requestSync(full))
+		{
+			res.set_content("A RomM synchronization is already running", "text/plain");
+			res.status = 409;
+			return;
+		}
+
+		res.set_content("OK", "text/plain");
+	});
+
 	mHttpServer->Post("/messagebox", [this](const httplib::Request& req, httplib::Response& res)
 	{
 		if (!isAllowed(req, res))
@@ -599,7 +915,7 @@ void HttpServerThread::run()
 
 		for (auto system : SystemData::sSystemVector)
 		{
-			if (system->isCollection() || !system->isGameSystem())
+			if (system->isCollection() || system->isGroupSystem() || !system->isGameSystem())
 				continue;
 
 			for (auto file : system->getRootFolder()->getFilesRecursive(GAME))
@@ -609,11 +925,41 @@ void HttpServerThread::run()
 					Window* w = mWindow;
 					mWindow->postToUiThread([w, file]() {
 						w->cancelScreenSaver();
+						// The game was not selected in the UI, so hooks that follow the selection (marquees, backglass, DMD) would otherwise keep showing the previous game.
+						Scripting::fireEvent("game-selected", file->getSourceFileData()->getSystem()->getName(), file->getPath(), file->getName());
 						ViewController::get()->launch(file);
 					});
+					return;
 				}
 			}
 		}
+	});
+
+	mHttpServer->Post("/input", [this](const httplib::Request& req, httplib::Response& res)
+	{
+		if (!isAllowed(req, res))
+			return;
+
+		InputConfig* config = InputManager::getInstance()->getInputConfigByDevice(DEVICE_KEYBOARD);
+
+		Input input;
+		if (config == nullptr || !config->getInputByName(Utils::String::trim(req.body), &input))
+		{
+			res.set_content("400 bad request - unknown input", "text/plain");
+			res.status = 400;
+			return;
+		}
+
+		Window* w = mWindow;
+		mWindow->postToUiThread([w, config, input]()
+		{
+			Input event = input;
+			w->input(config, event);
+			event.value = 0;
+			w->input(config, event);
+		});
+
+		res.set_content("OK", "text/plain");
 	});
 
 	mHttpServer->Post(R"(/addgames/(/?.*))", [this](const httplib::Request& req, httplib::Response& res)
@@ -645,9 +991,12 @@ void HttpServerThread::run()
 
 			deleteSystem = true;
 		}
+
+		Utils::FileSystem::FileSystemCache::reset();
 			
 		std::unordered_map<std::string, FileData*> fileMap;
-		for (auto file : system->getRootFolder()->getFilesRecursive(GAME))
+		fileMap[system->getRootFolder()->getPath()] = system->getRootFolder();
+		for (auto file : system->getRootFolder()->getFilesRecursive(GAME | FOLDER))
 			fileMap[file->getPath()] = file;
 
 		auto fileList = loadGamelistFile(req.body, system, fileMap, SIZE_MAX, false);
@@ -715,7 +1064,8 @@ void HttpServerThread::run()
 		}
 
 		std::unordered_map<std::string, FileData*> fileMap;
-		for (auto file : system->getRootFolder()->getFilesRecursive(GAME))
+		fileMap[system->getRootFolder()->getPath()] = system->getRootFolder();
+		for (auto file : system->getRootFolder()->getFilesRecursive(GAME | FOLDER))
 			fileMap[file->getPath()] = file;
 
 		auto fileList = loadGamelistFile(req.body, system, fileMap, SIZE_MAX, false);

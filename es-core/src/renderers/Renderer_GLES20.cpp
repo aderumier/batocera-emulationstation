@@ -316,7 +316,7 @@ namespace Renderer
 					if (distance > 0.0) {
 						discard;
 					} 
-					else if (pos.x >= 1.0 && pos.y >= 1.0 && pos.x <= outputSize.x - 1.0 && pos.y <= outputSize.y - 1.0)
+					else if (pos.x >= 1.0 && pos.y >= 1.0 && pos.x <= outputSize.x - 1.0 && pos.y <= abs(outputSize.y) - 1.0)
 					{
 						float pixelValue = 1.0 - smoothstep(-0.75, 0.5, distance);
 						clr.a *= pixelValue;						
@@ -391,6 +391,19 @@ namespace Renderer
 		}
 
 	} // convertBlendFactor
+
+	// a transparent window is composited as premultiplied alpha
+	static void blendFunc(GLenum src, GLenum dst)
+	{
+#ifdef BATOCERA
+		if (isTransparentWindow())
+		{
+			glBlendFuncSeparate(src, dst, GL_ONE, GL_ONE_MINUS_SRC_ALPHA);
+			return;
+		}
+#endif
+		glBlendFunc(src, dst);
+	}
 
 //////////////////////////////////////////////////////////////////////////
 
@@ -500,6 +513,15 @@ namespace Renderer
 		SDL_GL_SetAttribute(SDL_GL_DOUBLEBUFFER,       1);
 		SDL_GL_SetAttribute(SDL_GL_ACCELERATED_VISUAL, 1);
 
+#if OPENGL_EXTENSIONS
+		int antiAliasing = Settings::getInstance()->getInt("AntiAliasing");
+		if (antiAliasing == 2 || antiAliasing == 4)
+		{
+			SDL_GL_SetAttribute(SDL_GL_MULTISAMPLEBUFFERS, 1);
+			SDL_GL_SetAttribute(SDL_GL_MULTISAMPLESAMPLES, antiAliasing);
+		}
+#endif
+
 	} // setupWindow
 
 //////////////////////////////////////////////////////////////////////////
@@ -588,7 +610,7 @@ namespace Renderer
 		setupDefaultShaders();
 		setupVertexBuffer();
 
-		GL_CHECK_ERROR(glClearColor(0.0f, 0.0f, 0.0f, 1.0f));
+		GL_CHECK_ERROR(glClearColor(0.0f, 0.0f, 0.0f, isTransparentWindow() ? 0.0f : 1.0f));
 
 #if OPENGL_EXTENSIONS
 		GL_CHECK_ERROR(glActiveTexture_(GL_TEXTURE0));
@@ -599,6 +621,16 @@ namespace Renderer
 		GL_CHECK_ERROR(glPixelStorei(GL_PACK_ALIGNMENT, 1));
 		GL_CHECK_ERROR(glPixelStorei(GL_UNPACK_ALIGNMENT, 1));
 		
+#if OPENGL_EXTENSIONS
+		int antiAliasing = Settings::getInstance()->getInt("AntiAliasing");
+		if (antiAliasing == 2 || antiAliasing == 4)
+		{
+			GL_CHECK_ERROR(glEnable(GL_MULTISAMPLE));
+			LOG(LogInfo) << "Anti-aliasing: " << antiAliasing << "x MSAA";
+		}
+		else
+			LOG(LogInfo) << "Anti-aliasing: disabled";
+#endif
 	} // createContext
 
 //////////////////////////////////////////////////////////////////////////
@@ -835,7 +867,7 @@ namespace Renderer
 		if (_srcBlendFactor != Blend::ONE && _dstBlendFactor != Blend::ONE)
 		{
 			GL_CHECK_ERROR(glEnable(GL_BLEND));
-			GL_CHECK_ERROR(glBlendFunc(convertBlendFactor(_srcBlendFactor), convertBlendFactor(_dstBlendFactor)));
+			GL_CHECK_ERROR(blendFunc(convertBlendFactor(_srcBlendFactor), convertBlendFactor(_dstBlendFactor)));
 			GL_CHECK_ERROR(glDrawArrays(GL_LINES, 0, _numVertices));
 			GL_CHECK_ERROR(glDisable(GL_BLEND));
 		}
@@ -869,7 +901,7 @@ namespace Renderer
 		useProgram(&shaderProgramColorNoTexture);
 
 		GL_CHECK_ERROR(glEnable(GL_BLEND));
-		GL_CHECK_ERROR(glBlendFunc(convertBlendFactor(Blend::SRC_ALPHA), convertBlendFactor(Blend::ONE_MINUS_SRC_ALPHA)));
+		GL_CHECK_ERROR(blendFunc(convertBlendFactor(Blend::SRC_ALPHA), convertBlendFactor(Blend::ONE_MINUS_SRC_ALPHA)));
 
 		auto inner = createRoundRect(_x + borderWidth, _y + borderWidth, _w - borderWidth - borderWidth, _h - borderWidth - borderWidth, cornerRadius, _fillColor);
 
@@ -887,7 +919,7 @@ namespace Renderer
 			GL_CHECK_ERROR(glStencilFunc(GL_NOTEQUAL, 1, ~0));
 
 			GL_CHECK_ERROR(glEnable(GL_BLEND));
-			GL_CHECK_ERROR(glBlendFunc(convertBlendFactor(Blend::SRC_ALPHA), convertBlendFactor(Blend::ONE_MINUS_SRC_ALPHA)));
+			GL_CHECK_ERROR(blendFunc(convertBlendFactor(Blend::SRC_ALPHA), convertBlendFactor(Blend::ONE_MINUS_SRC_ALPHA)));
 
 			GL_CHECK_ERROR(glBufferData(GL_ARRAY_BUFFER, sizeof(Vertex) * outer.size(), outer.data(), GL_DYNAMIC_DRAW));
 			GL_CHECK_ERROR(glDrawArrays(GL_TRIANGLE_FAN, 0, outer.size()));
@@ -944,7 +976,7 @@ namespace Renderer
 					}
 
 					// Inverted rendering
-					if (_vertices[_numVertices - 1].tex.y() == 1 && _vertices[0].tex.y() == 0)
+					if (_vertices[_numVertices - 1].tex.y() == 0 && _vertices[0].tex.y() == 1)
 						vec.y() = -vec.y();
 
 					shader->setOutputSize(vec);						
@@ -962,7 +994,7 @@ namespace Renderer
 		if (_srcBlendFactor != Blend::ONE && _dstBlendFactor != Blend::ONE)
 		{
 			GL_CHECK_ERROR(glEnable(GL_BLEND));
-			GL_CHECK_ERROR(glBlendFunc(convertBlendFactor(_srcBlendFactor), convertBlendFactor(_dstBlendFactor)));
+			GL_CHECK_ERROR(blendFunc(convertBlendFactor(_srcBlendFactor), convertBlendFactor(_dstBlendFactor)));
 			GL_CHECK_ERROR(glDrawArrays(GL_TRIANGLE_STRIP, 0, _numVertices));
 			GL_CHECK_ERROR(glDisable(GL_BLEND));
 		}
@@ -1079,7 +1111,7 @@ namespace Renderer
 		if (_srcBlendFactor != Blend::ONE && _dstBlendFactor != Blend::ONE)
 		{
 			GL_CHECK_ERROR(glEnable(GL_BLEND));
-			GL_CHECK_ERROR(glBlendFunc(convertBlendFactor(_srcBlendFactor), convertBlendFactor(_dstBlendFactor)));
+			GL_CHECK_ERROR(blendFunc(convertBlendFactor(_srcBlendFactor), convertBlendFactor(_dstBlendFactor)));
 			GL_CHECK_ERROR(glDrawArrays(GL_TRIANGLE_FAN, 0, _numVertices));
 			GL_CHECK_ERROR(glDisable(GL_BLEND));
 		}
@@ -1106,7 +1138,7 @@ namespace Renderer
 		glStencilOp(GL_KEEP, GL_KEEP, GL_REPLACE);
 
 		glEnable(GL_BLEND);
-		glBlendFunc(convertBlendFactor(Blend::SRC_ALPHA), convertBlendFactor(Blend::ONE_MINUS_SRC_ALPHA));
+		blendFunc(convertBlendFactor(Blend::SRC_ALPHA), convertBlendFactor(Blend::ONE_MINUS_SRC_ALPHA));
 		glBufferData(GL_ARRAY_BUFFER, sizeof(Vertex) * _numVertices, _vertices, GL_DYNAMIC_DRAW);
 		glDrawArrays(GL_TRIANGLE_FAN, 0, _numVertices);
 		glDisable(GL_BLEND);

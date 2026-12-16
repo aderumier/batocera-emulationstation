@@ -9,6 +9,7 @@
 #include <sys/types.h>
 #include <unistd.h>
 #include <ifaddrs.h>
+#include <net/if.h>
 #include <netinet/in.h>
 #include <sys/stat.h>
 #include <arpa/inet.h>
@@ -319,26 +320,40 @@ namespace Utils
 			struct ifaddrs* ifa = NULL;
 			void* tmpAddrPtr = NULL;
 
-			getifaddrs(&ifAddrStruct);
+			if (getifaddrs(&ifAddrStruct) != 0)
+				return "";
+
+			auto isActiveInterface = [](const struct ifaddrs* interface)
+			{
+				return interface->ifa_addr != nullptr &&
+					(interface->ifa_flags & (IFF_UP | IFF_RUNNING)) == (IFF_UP | IFF_RUNNING) &&
+					(interface->ifa_flags & IFF_LOOPBACK) == 0;
+			};
 
 			for (ifa = ifAddrStruct; ifa != NULL; ifa = ifa->ifa_next)
 			{
-				if (!ifa->ifa_addr)
+				if (!isActiveInterface(ifa))
 					continue;
 
 				// check it is IP4 is a valid IP4 Address
 				if (ifa->ifa_addr->sa_family == AF_INET)
 				{
 					tmpAddrPtr = &((struct sockaddr_in*)ifa->ifa_addr)->sin_addr;
-					char addressBuffer[INET_ADDRSTRLEN];
-					inet_ntop(AF_INET, tmpAddrPtr, addressBuffer, INET_ADDRSTRLEN);
+					uint32_t address = ntohl(((struct in_addr*)tmpAddrPtr)->s_addr);
+					if (address == INADDR_ANY || address == INADDR_BROADCAST ||
+						(address >> 24) == 127 || IN_MULTICAST(address))
+						continue;
 
-					std::string ifName = ifa->ifa_name;
-					if (ifName.find("eth") != std::string::npos || ifName.find("wlan") != std::string::npos || ifName.find("mlan") != std::string::npos || ifName.find("en") != std::string::npos || ifName.find("wl") != std::string::npos || ifName.find("p2p") != std::string::npos || ifName.find("usb") != std::string::npos)
-					{
-						result = std::string(addressBuffer);
+					char addressBuffer[INET_ADDRSTRLEN];
+					if (inet_ntop(AF_INET, tmpAddrPtr, addressBuffer, INET_ADDRSTRLEN) == nullptr)
+						continue;
+
+					// Prefer a configured IPv4 address over an automatic link-local address.
+					bool linkLocal = (address & 0xffff0000) == 0xa9fe0000;
+					if (result.empty() || !linkLocal)
+						result = addressBuffer;
+					if (!linkLocal)
 						break;
-					}
 				}
 			}
 			// Seeking for ipv6 if no IPV4
@@ -346,26 +361,24 @@ namespace Utils
 			{
 				for (ifa = ifAddrStruct; ifa != NULL; ifa = ifa->ifa_next)
 				{
-					if (!ifa->ifa_addr)
+					if (!isActiveInterface(ifa))
 						continue;
 
 					// check it is IP6 is a valid IP6 Address
 					if (ifa->ifa_addr->sa_family == AF_INET6)
 					{
 						tmpAddrPtr = &((struct sockaddr_in6*)ifa->ifa_addr)->sin6_addr;
-						char addressBuffer[INET6_ADDRSTRLEN];
-						inet_ntop(AF_INET6, tmpAddrPtr, addressBuffer, INET6_ADDRSTRLEN);
-
-						// Skip IPv6 link-local address
-						if (strncmp(addressBuffer, "fe80:", 5) == 0)
+						const struct in6_addr* address = (struct in6_addr*)tmpAddrPtr;
+						if (IN6_IS_ADDR_UNSPECIFIED(address) || IN6_IS_ADDR_LOOPBACK(address) ||
+							IN6_IS_ADDR_MULTICAST(address) || IN6_IS_ADDR_LINKLOCAL(address))
 							continue;
 
-						std::string ifName = ifa->ifa_name;
-						if (ifName.find("eth") != std::string::npos || ifName.find("wlan") != std::string::npos || ifName.find("mlan") != std::string::npos || ifName.find("en") != std::string::npos || ifName.find("wl") != std::string::npos || ifName.find("p2p") != std::string::npos || ifName.find("usb") != std::string::npos)
-						{
-							result = std::string(addressBuffer);
-							break;
-						}
+						char addressBuffer[INET6_ADDRSTRLEN];
+						if (inet_ntop(AF_INET6, tmpAddrPtr, addressBuffer, INET6_ADDRSTRLEN) == nullptr)
+							continue;
+
+						result = addressBuffer;
+						break;
 					}
 				}
 			}
@@ -445,6 +458,20 @@ namespace Utils
 
 					if ((Utils::String::toLower(file).find("charger") != std::string::npos) && (chargerRootPath.empty()))
 						chargerRootPath = file;
+				}
+
+				// Some laptops name their battery after the ACPI device (BAPM), so fall back to its type; skip pad batteries
+				if (batteryRootPath.empty() && fuelgaugeRootPath.empty())
+				{
+					for (auto file : files)
+					{
+						if (Utils::String::trim(Utils::FileSystem::readAllText(file + "/type")) == "Battery" &&
+							Utils::String::trim(Utils::FileSystem::readAllText(file + "/scope")) != "Device")
+						{
+							batteryRootPath = file;
+							break;
+						}
+					}
 				}
 
 				// If there's no battery device, look for discrete charger and fuel gauge
@@ -569,16 +596,95 @@ namespace Utils
 			return false;
 		}
 
+		bool isWindows10()
+		{
+			static const bool result = []()
+			{
+				WORD major, minor, build, revision;
+
+				if (_getWindowsVersion(major, minor, build, revision))
+					return major > 10 || (major == 10);
+
+				return false;
+			}();
+
+			return result;
+		}
+
 		bool isWindows11()
 		{
-			WORD major, minor, build, revision;
-			if (_getWindowsVersion(major, minor, build, revision))
-				return major > 10 || (major == 10 && (minor > 0 || build >= 22000));
+			static const bool result = []()
+			{
+				WORD major, minor, build, revision;
 
-			return false;
+				if (_getWindowsVersion(major, minor, build, revision))
+					return major > 10 || (major == 10 && (minor > 0 || build >= 22000));
+
+				return false;
+			}();
+
+			return result;
+		}
+
+		// Declared locally (instead of pulled from ShellScalingApi.h / a newer
+		// winuser.h) so this builds regardless of which Windows SDK version ES is
+		// compiled against; on older SDKs the constant/type simply doesn't exist yet.
+#ifndef DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2
+		DECLARE_HANDLE(DPI_AWARENESS_CONTEXT);
+#define DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2 ((DPI_AWARENESS_CONTEXT)-4)
+#endif
+
+		typedef BOOL(WINAPI* SetProcessDpiAwarenessContext_t)(DPI_AWARENESS_CONTEXT);
+		typedef HRESULT(WINAPI* SetProcessDpiAwareness_t)(int);
+		typedef BOOL(WINAPI* SetProcessDPIAware_t)();
+
+		// Marks the process Per-Monitor-V2 DPI aware so Windows stops bitmap-
+		// stretching our output on displays scaled above 100% (e.g. 4K @ 150%).
+		// Without this, ES is treated as DPI-unaware, gets handed a virtualized
+		// logical resolution, and users have to manually enable the "Override high
+		// DPI scaling" compatibility option for fullscreen/video sizing to be correct.
+		// Resolved dynamically (rather than via an app manifest or direct linking) so
+		// the same binary degrades gracefully on Windows 8.1/7, where PMv2 and even
+		// PROCESS_PER_MONITOR_DPI_AWARE don't exist.
+		void setDpiAwareness()
+		{
+			HMODULE user32 = LoadLibraryA("user32.dll");
+			if (user32 != NULL)
+			{
+				auto setContext = (SetProcessDpiAwarenessContext_t)GetProcAddress(user32, "SetProcessDpiAwarenessContext");
+				if (setContext != NULL && setContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2))
+				{
+					FreeLibrary(user32);
+					return;
+				}
+			}
+
+			HMODULE shcore = LoadLibraryA("Shcore.dll");
+			if (shcore != NULL)
+			{
+				auto setAwareness = (SetProcessDpiAwareness_t)GetProcAddress(shcore, "SetProcessDpiAwareness");
+				if (setAwareness != NULL && SUCCEEDED(setAwareness(2 /* PROCESS_PER_MONITOR_DPI_AWARE */)))
+				{
+					FreeLibrary(shcore);
+					if (user32 != NULL)
+						FreeLibrary(user32);
+					return;
+				}
+
+				FreeLibrary(shcore);
+			}
+
+			if (user32 != NULL)
+			{
+				auto setAware = (SetProcessDPIAware_t)GetProcAddress(user32, "SetProcessDPIAware");
+				if (setAware != NULL)
+					setAware();
+
+				FreeLibrary(user32);
+			}
 		}
 #else
-		bool isBuildroot() 
+		bool isBuildroot()
 		{
 			static const bool cached = []() 
 			{

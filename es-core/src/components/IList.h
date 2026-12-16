@@ -135,7 +135,7 @@ public:
 			stopScrolling();
 	}
 	
-	void setCursorIndex(int index, bool force = false)
+	virtual void setCursorIndex(int index, bool force = false)
 	{
 		if (mCursor == index && !force)
 			return;
@@ -149,7 +149,7 @@ public:
 		}
 	}
 	
-	int getCursorIndex()
+	virtual int getCursorIndex()
 	{
 		return mCursor;
 	}
@@ -233,11 +233,13 @@ public:
 
 	inline int size() const { return (int)mEntries.size(); }
 
-	inline std::vector<UserData> getObjects()
+	virtual std::vector<UserData> getObjects()
 	{
 		std::vector<UserData> objects;
-		for (auto it = mEntries.begin(); it != mEntries.end(); it++)
-			objects.push_back((*it).object);
+		objects.reserve(mEntries.size());
+
+		for (const auto& entry : mEntries)
+			objects.push_back(entry.object);
 		
 		return objects;
 	}

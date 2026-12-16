@@ -1,9 +1,9 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: batocera-es v43b(2026/02/05)\n"
+"Project-Id-Version: batocera-es v45b(2026/11/29)\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2021-12-15 23:48+0100\n"
-"PO-Revision-Date: 2026-02-06 06:25+0900\n"
+"PO-Revision-Date: 2026-11-29 15:49+0900\n"
 "Last-Translator: mikakunin\n"
 "Language-Team: mikakunin\n"
 "Language: ja\n"
@@ -11,7 +11,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
-"X-Generator: Poedit 3.8\n"
+"X-Generator: Poedit 3.10\n"
 
 msgid "Searching"
 msgstr "検索中"
@@ -156,7 +156,7 @@ msgstr[0] "%i 項目"
 #, c-format
 msgid "%i GAME"
 msgid_plural "%i GAMES"
-msgstr[0] "ゲーム数 :%i"
+msgstr[0] "ゲーム数 : %i"
 
 msgid "SELECT"
 msgstr "セレクト(選択)"
@@ -189,8 +189,8 @@ msgid "Favorite"
 msgstr "お気に入り"
 
 #, c-format
-msgid "This folder contains %i game, including :%s"
-msgid_plural "This folder contains %i games, including :%s"
+msgid "This folder contains %i game, including: %s"
+msgid_plural "This folder contains %i games, including: %s"
 msgstr[0] ""
 "このフォルダには、\n"
 "%i種類のゲームがあります%s"
@@ -210,7 +210,7 @@ msgstr "移動選択"
 msgid "BACK"
 msgstr "戻る"
 
-msgid "SAVE STATES (HOLD)"
+msgid "SAVESTATES (HOLD)"
 msgstr "セーブメニュー (長押し)"
 
 msgid "GAME OPTIONS (HOLD)"
@@ -225,8 +225,8 @@ msgstr "ゲーム設定"
 msgid "FAVORITE"
 msgstr "お気に入り"
 
-msgid "SAVE STATES"
-msgstr "ステートマネージャ"
+msgid "SAVESTATES"
+msgstr "ステートセーブ"
 
 #, c-format
 msgid "Back to %s"
@@ -294,8 +294,8 @@ msgstr "変更を保存しますか？"
 msgid "ARE YOU SURE?"
 msgstr "確認チェック"
 
-msgid "RETROACHIEVEMENT SETTINGS"
-msgstr "RETROACHIEVEMENT 設定"
+msgid "RETROACHIEVEMENTS SETTINGS"
+msgstr "RETROACHIEVEMENTS 設定"
 
 msgid "SETTINGS"
 msgstr "設定"
@@ -357,7 +357,7 @@ msgstr "非公式アチーブメント"
 msgid "Enable unlocking of unofficial achievements."
 msgstr "非公式アチーブメントのロック解除を有効"
 
-msgid "RETROACHIEVEMENT UNLOCK SOUND"
+msgid "RETROACHIEVEMENTS UNLOCK SOUND"
 msgstr "RETROACHIEVEMENTロック解除効果音"
 
 msgid "none"
@@ -369,7 +369,7 @@ msgstr "ロック解除効果音"
 msgid "SHOW RETROACHIEVEMENTS ENTRY IN MAIN MENU"
 msgstr "メインメニューにRETROACHIEVEMENTSエントリを表示"
 
-msgid "View your RetroAchievement stats right from the main menu!"
+msgid "View your RetroAchievements stats right from the main menu!"
 msgstr "メニューにRETROACHIEVEMENTSの統計を表示します!"
 
 msgid "GAME INDEXES"
@@ -472,13 +472,13 @@ msgid "VOLUME MUTE"
 msgstr "音声ミュート"
 
 msgid "START RECORDING"
-msgstr ""
+msgstr "記録を開始"
 
 msgid "STOP RECORDING"
-msgstr ""
+msgstr "記録を停止"
 
 msgid "KEYBOARD TOGGLE"
-msgstr ""
+msgstr "キーボードの切り替え"
 
 msgid "KEY ASSIGNED TWICE"
 msgstr "キー割り当てが重複しています"
@@ -583,16 +583,6 @@ msgstr "スクレイプするシステム"
 msgid "START"
 msgstr "スタート"
 
-#, c-format
-msgid "UPDATING %s"
-msgstr "%s を更新しています"
-
-msgid "UPDATE IS READY"
-msgstr "更新準備完了"
-
-msgid "REBOOT TO APPLY"
-msgstr "再起動すると適用されます"
-
 msgid "REALLY UPDATE?"
 msgstr "更新しますか？"
 
@@ -622,6 +612,332 @@ msgstr "ネットワーク接続が必要です"
 
 msgid "NO UPDATE AVAILABLE"
 msgstr "更新はありません"
+
+#, c-format
+msgid "UPDATING %s"
+msgstr "%s を更新しています"
+
+msgid "UPDATE IS READY"
+msgstr "更新準備完了"
+
+msgid "REBOOT TO APPLY"
+msgstr "再起動すると適用されます"
+
+msgid "NOT PAIRED"
+msgstr "ペアリングされていません"
+
+msgid "PAIRED"
+msgstr "ペアリング済み"
+
+msgid "PAIRED AS"
+msgstr "機器の機能："
+
+msgid "ROMM"
+msgstr "ROMM"
+
+msgid "SERVER"
+msgstr "サーバー"
+
+msgid "ALLOW SELF-SIGNED CERTIFICATE"
+msgstr "自己署名証明書を許可"
+
+msgid "Only for HTTPS servers using a certificate you created yourself."
+msgstr "自分で作成した証明書を使用するHTTPSサーバーのみに適用されます"
+
+msgid "ACCOUNT"
+msgstr "アカウント"
+
+msgid "STATUS"
+msgstr "ステータス"
+
+msgid "PAIR THIS DEVICE"
+msgstr "このデバイスとペアリング"
+
+msgid "ENTER A PAIRING CODE"
+msgstr "ペアリングコードを入力してください"
+
+msgid "LIBRARY"
+msgstr "ライブラリー"
+
+msgid "PAUSED"
+msgstr "一時停止中"
+
+msgid "SYNCHRONIZING..."
+msgstr "同期中..."
+
+msgid "SYNC STATUS"
+msgstr "同期ステータス"
+
+msgid "SYNCHRONIZE NOW"
+msgstr "今すぐ同期"
+
+msgid "ROMM SYNCHRONIZATION STARTED"
+msgstr "ROMMと同期を開始します"
+
+msgid "ROMM SYNCHRONIZATION ALREADY RUNNING"
+msgstr "ROMMと同期は既に実行中です"
+
+msgid "APPLY LIBRARY CHANGES"
+msgstr "ライブラリの変更を適用"
+
+msgid "SYSTEMS"
+msgstr "システム"
+
+msgid "DOWNLOAD MISSING BIOS"
+msgstr "不足しているBIOSをコピー"
+
+msgid "CHECKING BIOS FILES..."
+msgstr "BIOSファイルを確認しています..."
+
+msgid "BIOS FROM ROMM"
+msgstr "ROMM でコピーしたBIOS"
+
+msgid "BIOS FILES DOWNLOADED FROM ROMM"
+msgstr "ROMMでコピーしたBIOSファイル"
+
+msgid "MISSING BIOS FILES NOT ON ROMM"
+msgstr "ROMMに不足しているBIOSファイルが見つかりません"
+
+msgid "FAILED DOWNLOADS"
+msgstr "コピー失敗"
+
+msgid "LIBRARY MANAGEMENT"
+msgstr "ライブラリー管理"
+
+msgid "Media, favorites, play time, cache"
+msgstr "メディア、お気に入り、プレイ時間、キャッシュ"
+
+msgid "SERVER & ACCOUNT"
+msgstr "サーバーとアカウント"
+
+msgid "MEDIA"
+msgstr "メディア"
+
+msgid "SYNC FROM LIBRARY"
+msgstr "ライブラリから同期"
+
+msgid "DOWNLOAD ALONG WITH ROM"
+msgstr "ROMと一緒にコピー"
+
+msgid "Besides the media synced from the library"
+msgstr "ライブラリから同期されたメディア以外"
+
+msgid "IMAGE SHOWN"
+msgstr "表示している画像"
+
+msgid "AUTOMATIC"
+msgstr "自動"
+
+msgid ""
+"Automatic: the cover, else the large cover, a screenshot, the title screen..."
+msgstr ""
+"自動：カバー画像、無い場合は大型カバー画像、スクリーンショット、タイトル画"
+"面..."
+
+msgid "FAVORITES, PLAY TIME & SAVES"
+msgstr "お気に入り、プレイ時間、保存済み"
+
+msgid "SYNC FAVORITES"
+msgstr "お気に入りを同期"
+
+msgid "Games in your RomM favorites are Batocera favorites."
+msgstr "ROMM のお気に入りゲームは、Batoceraのお気に入りゲームでもあります"
+
+msgid "Send the play time of RomM games to RomM."
+msgstr "ゲームのプレイ時間をROMM に送信します"
+
+msgid "Pair this device again to allow it."
+msgstr "このデバイスを再度ペアリングして、使用を許可してください"
+
+msgid "Refused by RomM: pair this device again."
+msgstr "ROMM によって拒否されました。このデバイスを再度ペアリングしてください"
+
+msgid "SYNC PLAY TIME"
+msgstr "プレイ時間を同期"
+
+msgid "SYNC SAVES"
+msgstr "セーブを同期"
+
+msgid "Saves and save states follow you between devices through RomM."
+msgstr ""
+"ROMM を使えば、セーブデータとセーブステートはデバイス間で引き継がれます"
+
+msgid "STORAGE"
+msgstr "ストレージ"
+
+msgid "USED"
+msgstr "使用済み"
+
+msgid "MEDIA CACHE SIZE"
+msgstr "メディアキャッシュサイズ"
+
+msgid "UNLIMITED"
+msgstr "無制限"
+
+msgid "CLEAN UP LOCAL CACHE"
+msgstr "ローカルキャッシュを削除"
+
+msgid "CLEANING UP..."
+msgstr "一掃中..."
+
+msgid "FILES REMOVED"
+msgstr "ファイルを削除しました"
+
+msgid "SPACE FREED"
+msgstr "削除後の空き容量"
+
+msgid "MAINTENANCE"
+msgstr "メンテナンス"
+
+msgid "FULL RESYNC"
+msgstr "完全再同期"
+
+msgid "UNPAIR THIS DEVICE"
+msgstr "このデバイスのペアリングを解除"
+
+msgid "ENTER THE SERVER ADDRESS FIRST."
+msgstr "まずサーバーアドレスを入力してください"
+
+msgid "CONTACTING THE SERVER..."
+msgstr "サーバーに接続しています..."
+
+msgid "UNABLE TO REACH THE ROMM SERVER"
+msgstr "ROMMサーバーに接続できません"
+
+msgid "ROMM PAIRING CODE"
+msgstr "ROMMペアリングコード"
+
+msgid "PAIRING..."
+msgstr "ペアリング中..."
+
+msgid "PAIRING FAILED"
+msgstr "ペアリングに失敗"
+
+msgid "PAIRED WITH ROMM"
+msgstr "ROMMとペアリング済み"
+
+msgid "NO ROMM GAMES YET. SYNCHRONIZE FIRST."
+msgstr "まだROMMにゲームはありません。まず同期してください"
+
+msgid "ROMM SYSTEMS"
+msgstr "ROMM システム"
+
+msgid "GAMES"
+msgstr "ゲーム"
+
+msgid "NO SYNCHRONIZATION IN PROGRESS"
+msgstr "同期処理は実行されていません"
+
+msgid "CANCELLING..."
+msgstr "キャンセル中..."
+
+msgid "SYNCHRONIZATION PAUSED"
+msgstr "同期を一時停止"
+
+msgid "UNPAUSE SYNC"
+msgstr "同期を再開"
+
+msgid "CANCEL SYNC"
+msgstr "同期をキャンセル"
+
+msgid "SYNCHRONIZATION IN PROGRESS"
+msgstr "同期処理中"
+
+msgid "PAUSE SYNC"
+msgstr "同期を一時停止"
+
+msgid "DOWNLOAD MEDIA AGAIN"
+msgstr "メディアを再度コピー"
+
+msgid "A SYNCHRONIZATION IS RUNNING. TRY AGAIN WHEN IT IS OVER."
+msgstr "同期処理を実行中です。完了後にもう一度お試しください"
+
+msgid "SELECT AT LEAST ONE MEDIA TYPE."
+msgstr "少なくとも1つのメディアの種類を選択してください"
+
+msgid ""
+"DOWNLOAD THE SELECTED MEDIA AGAIN FOR ALL ROMM GAMES NOT ON THIS DEVICE?"
+msgstr ""
+"このデバイスにないすべてのROMゲーム用に、選択したメディアを再度コピーします"
+"か？"
+
+msgid "DOWNLOADING MEDIA AGAIN"
+msgstr "メディアを再度コピーしています"
+
+msgid "NO GAME DOWNLOADED FROM ROMM ON THIS DEVICE YET."
+msgstr "この端末にはまだ ROMM からゲームがコピーされていません"
+
+msgid "DOWNLOAD AGAIN"
+msgstr "再度コピー"
+
+#, c-format
+msgid "FOR THE %d GAMES DOWNLOADED FROM ROMM?"
+msgstr "ROMMからコピーした %d 個のゲームをどうしますか？"
+
+msgid "DOWNLOADING MEDIA AGAIN IN THE BACKGROUND"
+msgstr "バックグラウンドでメディアを再度コピーしています"
+
+msgid "NO ROMM COLLECTIONS YET. SYNCHRONIZE FIRST."
+msgstr "ROMMコレクションはまだありません。まず同期してください"
+
+msgid "ROMM COLLECTIONS"
+msgstr "ROMM コレクション"
+
+msgid "DOWNLOAD SELECTED COLLECTIONS"
+msgstr "選択したコレクションをコピー"
+
+msgid "SELECT AT LEAST ONE COLLECTION."
+msgstr "少なくとも1つのコレクションを選択してください"
+
+msgid "ALL THE GAMES OF THESE COLLECTIONS ARE ALREADY ON THIS DEVICE."
+msgstr ""
+"これらのコレクションに含まれるゲームはすべて、既にこのデバイスにコピーされて"
+"います"
+
+msgid "DOWNLOAD"
+msgstr "コピー"
+
+msgid "SMART COLLECTION"
+msgstr "スマートコレクション"
+
+msgid "SERVER ADDRESS"
+msgstr "サーバーアドレス"
+
+msgid "CHANGE THE ROMM SERVER?"
+msgstr "ROMMサーバーを変更しますか？"
+
+#, c-format
+msgid ""
+"This device will be unpaired from %s and its library removed from the game "
+"lists. Downloaded games and saves are kept."
+msgstr ""
+"このデバイスは %s とのペアリングが解除され、ゲームリストからライブラリが削除"
+"されます。コピー済みのゲームとセーブデータは保持されます"
+
+msgid "CHANGE AND PAIR"
+msgstr "変更してペアリング"
+
+msgid "REMOVING THE PREVIOUS LIBRARY..."
+msgstr "以前のライブラリを削除しています..."
+
+msgid ""
+"UNPAIR THIS DEVICE FROM ROMM?\n"
+"DOWNLOADED GAMES ARE KEPT."
+msgstr ""
+"このデバイスをROMMからペアリング解除しますか？\n"
+"コピーしたゲームは保存されます"
+
+msgid "INSTALLING"
+msgstr "インストール中"
+
+msgid "SYNCING FROM ROMM"
+msgstr "ROMから同期中"
+
+msgid "GAMES DOWNLOADED"
+msgstr "コピーしたゲーム"
+
+msgid "DOWNLOAD CANCELLED"
+msgstr "コピーをキャンセル"
 
 msgid "CONNECT TO NETPLAY"
 msgstr "ネットプレイの接続"
@@ -721,9 +1037,6 @@ msgstr "全フィルタをリセット"
 msgid "FIND GAMES"
 msgstr "ゲームを検索"
 
-msgid "SYSTEMS"
-msgstr "システム"
-
 msgid "INSTALL ON A NEW DISK"
 msgstr "新規ストレージにインストール"
 
@@ -738,6 +1051,67 @@ msgstr "ネットワーク接続が必要です"
 
 msgid "INVALID PARAMETERS"
 msgstr "無効なパラメーター"
+
+msgid "THE INTERNAL STORAGE CANNOT BE INSTALLED TO"
+msgstr "内部ストレージにはインストールできません"
+
+msgid "THIS DISK CONTAINS ANDROID"
+msgstr "このディスクには ANDROID が含まれています"
+
+msgid ""
+"BATOCERA WILL BE INSTALLED ALONGSIDE ANDROID, NOT REPLACE IT. THE ANDROID "
+"USERDATA PARTITION WILL BE SHRUNK AND WIPED: APPS, GAMES, PHOTOS AND ANY "
+"OTHER FILES STORED IN ANDROID WILL BE LOST. ANDROID ITSELF STAYS INSTALLED "
+"AND WILL START AS A NEWLY RESET DEVICE."
+msgstr ""
+"BATOCERAはANDROIDと並行してインストールされ、 ANDROID を置き換えません。"
+"ANDROID のユーザーデータパーティションは縮小され、データが消去されます。アプ"
+"リ、ゲーム、写真、その他ANDROIDに保存されているファイルはすべて失われます。"
+"ANDROID自体はインストールされたままで、新規にリセットされたデバイスとして起動"
+"します"
+
+msgid "BACK UP ANYTHING YOU WANT TO KEEP BEFORE CONTINUING."
+msgstr ""
+"作業を続ける前に、保存しておきたいデータはすべてバックアップしてください"
+
+msgid "CONTINUE?"
+msgstr "続行しますか？"
+
+msgid "INSTALL TO INTERNAL STORAGE"
+msgstr "内部ストレージにインストール"
+
+msgid "ANDROID"
+msgstr "ANDROID"
+
+msgid "ANDROID STORAGE SIZE"
+msgstr "ANDROID ストレージ容量"
+
+msgid "Android user data is erased, Batocera uses the rest."
+msgstr "ANDROIDのユーザーデータは消去され、残りはBATOCERAが使用します"
+
+msgid "DATA"
+msgstr "データ"
+
+msgid "COPY FROM THE SD CARD"
+msgstr "SDカードからコピー"
+
+msgid "EVERYTHING"
+msgstr "すべて"
+
+msgid "SETTINGS AND BIOS ONLY"
+msgstr "設定とBIOSのみ"
+
+msgid "NOTHING"
+msgstr "なし"
+
+msgid "PLUG IN THE CHARGER BEFORE INSTALLING TO THE INTERNAL STORAGE."
+msgstr "内部ストレージに取り付ける前に、充電器を接続してください"
+
+msgid "THE SELECTED DATA DOES NOT FIT ON THE INTERNAL STORAGE."
+msgstr "選択されたデータは内部ストレージに収まりません"
+
+msgid "START THE INSTALL?"
+msgstr "インストールを開始しますか？"
 
 msgid "VIEW OPTIONS"
 msgstr "表示設定"
@@ -885,7 +1259,13 @@ msgid "VIEWER PASSWORD"
 msgstr "ウォッチパスワード"
 
 msgid "FIND SIMILAR GAMES..."
-msgstr "類似のゲームを探す..."
+msgstr "類似のゲームを探す…"
+
+msgid "DOWNLOAD FROM ROMM"
+msgstr "ROMMからコピー"
+
+msgid "GAME DOWNLOADED"
+msgstr "ゲームをコピーしました"
 
 msgid "DELETE ITEM"
 msgstr "ファイルを削除"
@@ -920,7 +1300,7 @@ msgid "WRITE"
 msgstr "書き込み"
 
 msgid "PLACE A TAG ON THE WRITER..."
-msgstr "NFCタグを書き込みしています..."
+msgstr "NFCタグを書き込みしています…"
 
 msgid "THE TAG WAS WRITTEN SUCCESSFULLY"
 msgstr "タグは正常に書き込まれました"
@@ -937,7 +1317,7 @@ msgid "FAVORITES"
 msgstr "お気に入り"
 
 msgid "ADD TO CUSTOM COLLECTION..."
-msgstr "コレクションに追加..."
+msgstr "コレクションに追加…"
 
 msgid "SCRAPE"
 msgstr "スクレイプ"
@@ -956,6 +1336,95 @@ msgstr "フォルダのメタ情報を編集"
 
 msgid "EDIT THIS GAME'S METADATA"
 msgstr "このゲームのメタ情報を編集"
+
+msgid "SYNCING SAVES WITH ROMM..."
+msgstr "ROMとのセーブデータの同期..."
+
+msgid "ROMM NOT REACHED: LOCAL SAVE USED"
+msgstr "ROMMに到達できませんでした：ローカルセーブデータが使用されました"
+
+msgid "SAVES NOT SYNCED WITH ROMM"
+msgstr "セーブデータはROMと同期されていません"
+
+msgid ""
+"This in-game save was made outside hardcore mode on this device. Play it in "
+"hardcore mode anyway?"
+msgstr ""
+"このゲーム内セーブデータは、この端末のハードコアモード以外で作成されたもので"
+"す。それでもハードコアモードでプレイしますか？"
+
+#, c-format
+msgid ""
+"This in-game save was made outside hardcore mode on %s. Play it in hardcore "
+"mode anyway?"
+msgstr ""
+"このゲーム内セーブデータは、%s のハードコアモード以外で作成されました。それで"
+"もハードコアモードでプレイしますか？"
+
+msgid "PLAY"
+msgstr "プレイ"
+
+msgid "another device"
+msgstr "別のデバイス"
+
+#, c-format
+msgid ""
+"This session replaced the autosave from %s without starting from it. Which "
+"autosave do you keep?"
+msgstr ""
+"このセッションでは、%s の自動保存ファイルを上書きしましたが、そのファイルから"
+"開始しませんでした。どの自動保存ファイルを保持しますか？"
+
+msgid "THIS SESSION'S"
+msgstr "今回のセッション"
+
+msgid "THE OTHER ONE"
+msgstr "別のもう一方"
+
+msgid "THE SAVE COULD NOT BE SYNCED WITH ROMM."
+msgstr "セーブデータをROMMと同期できませんでした"
+
+msgid "PLAY ANYWAY"
+msgstr "とにかくプレイする"
+
+msgid "REPLACE A HARDCORE SAVE?"
+msgstr "ハードコアセーブデータを置き換えますか？"
+
+msgid "SAVE CONFLICT"
+msgstr "セーブの競合"
+
+msgid "REPLACE THE HARDCORE SAVE"
+msgstr "ハードコアセーブを置き換えます"
+
+msgid "The hardcore save stays in RomM's history."
+msgstr "ハードコアセーブデータはROMMの履歴に残ります"
+
+msgid "USE THE CLOUD SAVE"
+msgstr "クラウドセーブを使用"
+
+#, c-format
+msgid "From %s. Yours is kept as a backup."
+msgstr ""
+"%s から送信されました。あなたのデータはバックアップとして保管されています"
+
+msgid "KEEP THIS DEVICE'S SAVE"
+msgstr "このデバイスのセーブデータを保持"
+
+msgid "It becomes the latest; the other one stays in history."
+msgstr "それが最新版になり、もう一方は履歴に残ります"
+
+msgid "KEEP BOTH"
+msgstr "両方とも保持"
+
+msgid "This device's save goes on in a channel of its own."
+msgstr "このデバイスのセーブデータは、専用のチャンネルで保存されます"
+
+#, c-format
+msgid "From %s."
+msgstr "%s から"
+
+msgid "PLAY WITHOUT SYNCING"
+msgstr "同期せずにプレイ"
 
 msgid "GAME COLLECTION SETTINGS"
 msgstr "ゲームコレクション設定"
@@ -1071,6 +1540,27 @@ msgstr "データバックアップ"
 msgid "NO DEVICE FOUND"
 msgstr "デバイスが見つかりません"
 
+msgid "Unable to download"
+msgstr "コピーできません"
+
+msgid "File not found"
+msgstr "ファイルが見つかりません"
+
+msgid "Unsupported document"
+msgstr "サポートされていないドキュメント"
+
+msgid "ON"
+msgstr "オン"
+
+msgid "OFF"
+msgstr "オフ"
+
+msgid "Nothing playing"
+msgstr ""
+
+msgid "LIVE"
+msgstr ""
+
 msgid "CONTROLLER SETTINGS"
 msgstr "コントローラー 設定"
 
@@ -1091,6 +1581,37 @@ msgstr "コントローラー #%i"
 msgid "P%i'S CONTROLLER"
 msgstr "プレイヤー %i コントローラー"
 
+#, c-format
+msgid "GUN #%i"
+msgstr ""
+
+msgid "RED"
+msgstr "赤"
+
+msgid "ORANGE"
+msgstr "オレンジ"
+
+msgid "YELLOW"
+msgstr "黄色"
+
+msgid "GREEN"
+msgstr "緑"
+
+msgid "CYAN"
+msgstr "シアン"
+
+msgid "BLUE"
+msgstr "青"
+
+msgid "PURPLE"
+msgstr "紫"
+
+msgid "PINK"
+msgstr "ピンク"
+
+msgid "WHITE"
+msgstr "白"
+
 msgid "CONTROLLER MAPPING"
 msgstr "ボタン設定"
 
@@ -1105,15 +1626,6 @@ msgstr ""
 "置） ホットキー用の特別なボタン(PSやHOME)が ない場合は、「セレクト」ボタンを"
 "使用して ください。ボタンを長押しで、割り当てられない ボタン/スティックをス"
 "キップします。 完了したら、決定（南）ボタンを押して確認してください。"
-
-msgid "SINDEN GUN SETTINGS"
-msgstr "シンデン ライトガン 設定"
-
-msgid "WIIMOTE GUN SETTINGS"
-msgstr "wii リモコン 用途設定"
-
-msgid "STEAMDECK MOUSE/GUN SETTINGS"
-msgstr "STEAMDECK マウス/銃 設定"
 
 msgid "BLUETOOTH"
 msgstr "BLUETOOTH"
@@ -1142,12 +1654,6 @@ msgstr "コントローラーアクティビティを表示"
 msgid "SHOW CONTROLLER BATTERY LEVEL"
 msgstr "コントローラーバッテリーレベルを表示"
 
-msgid "SHOW GUN NOTIFICATIONS"
-msgstr ""
-
-msgid "DRAW GUN CROSSHAIR"
-msgstr "銃のクロスへア(照準)表示"
-
 msgid "BEHAVIOR"
 msgstr "動作"
 
@@ -1160,11 +1666,102 @@ msgstr "ジョイスティックの終了用のホットキーを制限"
 msgid "GLOBAL HOTKEYS"
 msgstr "グローバルホットキー"
 
+msgid "TRACKBALLS AND SPINNERS"
+msgstr "トラックボールとスピナー"
+
+msgid "LIGHTGUNS"
+msgstr ""
+
+msgid "LED HARDWARE"
+msgstr "LED ハードウェア"
+
+msgid "ENABLE LED"
+msgstr "LED 有効"
+
+msgid "LED MODE"
+msgstr "LEDモード"
+
+msgid "STATIC"
+msgstr "スタティック"
+
+msgid "RAINBOW"
+msgstr "レインボー"
+
+msgid "CHROMA"
+msgstr "彩度"
+
+msgid "PULSE"
+msgstr "パルス"
+
+msgid "BATTERY"
+msgstr "バッテリー"
+
+msgid "BATTERY LEVELS"
+msgstr "バッテリー残量"
+
+msgid "EDIT BATTERY LEVELS"
+msgstr "バッテリー残量の編集"
+
+msgid "COLOR PRESET"
+msgstr "カラープリセット"
+
+msgid "CUSTOM"
+msgstr "カスタム"
+
+msgid "LED BRIGHTNESS"
+msgstr "LED 輝度"
+
 msgid "default"
 msgstr "標準"
 
 msgid "NOT CONNECTED"
 msgstr "未接続"
+
+msgid "NUMBER OF LEVELS"
+msgstr "残量段階数"
+
+#, c-format
+msgid "LEVEL %i"
+msgstr "残量 %i"
+
+msgid "FROM BATTERY LEVEL"
+msgstr "バッテリー残量から"
+
+msgid "COLOR"
+msgstr "色"
+
+msgid "EFFECT"
+msgstr "効果"
+
+msgid "FIXED"
+msgstr "固定"
+
+msgid "BLINK"
+msgstr "点滅"
+
+msgid "CHARGER PLUGGED IN"
+msgstr "充電器、接続"
+
+msgid "PULSE LEVEL COLOR"
+msgstr "色の変化や演出"
+
+msgid "LEVEL COLOR"
+msgstr "残量の色"
+
+msgid "BLINKING GREEN"
+msgstr "点滅する緑"
+
+msgid "PULSING GREEN"
+msgstr "ゆっくり点滅する緑"
+
+msgid "WHILE CHARGING"
+msgstr "充電中"
+
+msgid "WHEN FULL"
+msgstr "容量に達したとき"
+
+msgid "RESET TO DEFAULT"
+msgstr "標準に戻す"
 
 msgid "SOUTH"
 msgstr "S ボタン / 下位置"
@@ -1214,8 +1811,29 @@ msgstr "ホットキー"
 msgid "DEFAULT"
 msgstr "標準"
 
-msgid "NO DEVICE FOUND (JAMMASD, IPAC, ...)"
-msgstr "デバイスが見つかりません (JAMMASD, IPAC , ...)"
+msgid "SHOW GUN NOTIFICATIONS"
+msgstr "銃に関する通知を表示する"
+
+msgid "DRAW GUN CROSSHAIR"
+msgstr "銃のクロスへア(照準)表示"
+
+msgid "SPECIFIC GUNS OPTIONS"
+msgstr ""
+
+msgid "SINDEN GUN SETTINGS"
+msgstr "シンデン ライトガン 設定"
+
+msgid "WIIMOTE GUN SETTINGS"
+msgstr "wii リモコン 用途設定"
+
+msgid "STEAMDECK MOUSE/GUN SETTINGS"
+msgstr "STEAMDECK マウス/銃 設定"
+
+msgid "AUTO"
+msgstr "自動"
+
+msgid "NO DEVICE FOUND (JAMMASD, IPAC...)"
+msgstr "デバイスが見つかりません (JAMMASD, IPAC…)"
 
 msgid "DECLARE A NEW GLOBAL HOTKEY"
 msgstr "新しいグローバルホットキーを設定"
@@ -1229,11 +1847,32 @@ msgstr "グローバルホットキーが認識できません"
 msgid "MORE THAN ONE GLOBAL HOTKEY DETECTED"
 msgstr "重複したグローバルホットキーです"
 
+msgid "DECLARE A NEW TRACKBALL"
+msgstr "新しいトラックボールを登録"
+
+msgid "DECLARE A NEW SPINNER"
+msgstr "新しいスピナーを登録"
+
+msgid "TRACKBALLS"
+msgstr "トラックボール"
+
+msgid "USER DEFINED"
+msgstr "ユーザー定義"
+
+msgid "DO YOU WANT TO REMOVE THIS TRACKBALL"
+msgstr "このトラックボールを削除しますか？"
+
+msgid "SPINNERS"
+msgstr "スピナー"
+
+msgid "DO YOU WANT TO REMOVE THIS SPINNER"
+msgstr "このスピナーを削除しますか？"
+
+msgid "YOU'VE 8 SECONDS TO MOVE THE DEVICE AS MUCH AS POSSIBLE"
+msgstr "8秒間にできるだけデバイスを動かしてください"
+
 msgid "BORDER SIZE"
 msgstr "境界サイズ"
-
-msgid "AUTO"
-msgstr "自動"
 
 msgid "THIN"
 msgstr "超極細"
@@ -1258,18 +1897,6 @@ msgstr "非表示"
 
 msgid "BORDER COLOR"
 msgstr "境界色"
-
-msgid "WHITE"
-msgstr "白"
-
-msgid "RED"
-msgstr "赤"
-
-msgid "GREEN"
-msgstr "緑"
-
-msgid "BLUE"
-msgstr "青"
 
 msgid "BORDER RATIO"
 msgstr "境界サイズ"
@@ -1352,6 +1979,21 @@ msgstr "左"
 msgid "RIGHT"
 msgstr "右"
 
+msgid "PAIR WITH ROMM"
+msgstr "ROMMとペアリング"
+
+msgid "THE PAIRING REQUEST WAS DENIED"
+msgstr "ペアリングのリクエストは却下されました"
+
+msgid "THE PAIRING CODE EXPIRED"
+msgstr "ペアリングコードの有効期限が切れました"
+
+msgid "SCAN THE CODE WITH YOUR PHONE, OR OPEN"
+msgstr "スマホでコードを読み取るか、直接開いてください"
+
+msgid "WAITING FOR APPROVAL..."
+msgstr "承認待ち…"
+
 msgid "FAVORITE SONGS"
 msgstr "お気に入りの曲"
 
@@ -1373,6 +2015,28 @@ msgstr "スロット"
 msgid "COPY TO FREE SLOT"
 msgstr "空スロットにコピー"
 
+#, c-format
+msgid "LINK %s ACCOUNT"
+msgstr ""
+
+msgid "STARTING THE SERVICE..."
+msgstr ""
+
+msgid "ENTER DETAILS"
+msgstr ""
+
+msgid "THE SERVICE DID NOT ANSWER"
+msgstr ""
+
+msgid "AND ENTER THE CODE"
+msgstr ""
+
+msgid "ACCOUNT LINKED"
+msgstr ""
+
+msgid "LINKING FAILED"
+msgstr ""
+
 msgid "INPUT"
 msgstr "入力"
 
@@ -1382,8 +2046,14 @@ msgstr "手動 入力"
 msgid "NO WI-FI NETWORKS FOUND"
 msgstr "WI-FI ネットワークが見つかりません"
 
+msgid "CONNECTED"
+msgstr "接続中"
+
+msgid "ALREADY CONNECTED"
+msgstr "すでに接続済み"
+
 msgid "SEARCHING WI-FI NETWORKS"
-msgstr "WIFIネットワークの検索"
+msgstr "WI-FIネットワークの検索"
 
 msgid "PARIS"
 msgstr "パリ"
@@ -1438,9 +2108,6 @@ msgstr "モントリオール"
 
 msgid "SAO PAULO"
 msgstr "サンパウロ"
-
-msgid "CUSTOM"
-msgstr "カスタム"
 
 msgid "CUSTOM RELAY SERVER"
 msgstr "カスタムリレーサーバー"
@@ -1556,9 +2223,6 @@ msgstr "コミュニティの評価<rating>"
 msgid "VIDEO"
 msgstr "デモ動画<video>"
 
-msgid "FANART"
-msgstr "ファンアート画像<fanart>"
-
 msgid "BEZEL (16:9)"
 msgstr "ベゼル(16:9)<bezel>(decorationsフォルダにコピー)"
 
@@ -1633,6 +2297,30 @@ msgstr "インストール/削除するベゼルを選択"
 
 msgid "BEZELS UNINSTALLED SUCCESSFULLY"
 msgstr "ベゼルは正常にアンインストールされました"
+
+msgid "DO NOT TURN OFF THIS DEVICE"
+msgstr "機器の電源を切らないでください"
+
+msgid "MIGRATION IN PROGRESS"
+msgstr "移行処理が進行中"
+
+msgid "STARTING..."
+msgstr "起動..."
+
+msgid "BATOCERA HAS BEEN INSTALLED TO THE INTERNAL STORAGE."
+msgstr "Batoceraを内部ストレージにインストールしました"
+
+msgid "SHUT DOWN, THEN REMOVE THE SD CARD BEFORE STARTING AGAIN."
+msgstr "シャットダウンしてからSDカードを取り外し、再度起動してください"
+
+msgid "SHUT DOWN"
+msgstr "シャットダウン"
+
+msgid "LATER"
+msgstr "後で"
+
+msgid "check the system/logs directory"
+msgstr "system/logs ディレクトリを確認してください"
 
 msgid "dim"
 msgstr "輝度を落とす"
@@ -1930,9 +2618,6 @@ msgstr "サービス(その他の機能)"
 msgid "DMD"
 msgstr "ドットマトリクス表示(DMD)"
 
-msgid "SERVER"
-msgstr "サーバー"
-
 msgid "DMDSERVER (for real dmd)"
 msgstr "DMDサーバー (実際の dmd)"
 
@@ -2017,8 +2702,22 @@ msgstr "可能な場合は、エミュレータ内のFPSカウンターも表示
 msgid "VSYNC"
 msgstr "VSYNC(垂直同期)有効"
 
+msgid "ANTI-ALIASING (MSAA)"
+msgstr "アンチエイリアシング (MSAA)"
+
+msgid "FPS LIMIT"
+msgstr "FPS 制限"
+
 msgid "OVERSCAN"
 msgstr "オーバースキャン"
+
+msgid "GRAPHICS CARD"
+msgstr ""
+
+msgid ""
+"The card that EmulationStation and games render on. The screen stays on the "
+"card it is plugged into."
+msgstr ""
 
 msgid "USE OMX PLAYER (HARDWARE ACCELERATED)"
 msgstr "OMX PLAYERを使用(ハードウェア)"
@@ -2041,6 +2740,11 @@ msgstr "ログレベル"
 
 msgid "CREATE A SUPPORT FILE"
 msgstr "サポートファイルを作成"
+
+msgid ""
+"CREATE A SUPPORT FILE? IT INCLUDES LOGS, CONFIGURATION FILES AND SYSTEM "
+"INFORMATION (PASSWORDS ARE MASKED)."
+msgstr ""
 
 msgid "CREATE A SUPPORT FILE? THIS INCLUDES ALL DATA IN YOUR SYSTEM FOLDER."
 msgstr ""
@@ -2182,6 +2886,12 @@ msgstr ""
 msgid "CONTROL EMULATIONSTATION WITH FIRST JOYSTICK ONLY"
 msgstr "最初のコントローラだけでESメニューを操作する"
 
+msgid "RIGHT ANALOG STICK CHANGES VOLUME"
+msgstr "右アナログスティックで音量調整をします"
+
+msgid "Move the right stick up/down to raise or lower the audio volume."
+msgstr "右スティックを上下に動かして、音量を上げ下げします"
+
 msgid "GUN MOVE TOLERENCE"
 msgstr "ガンコン移動公差(許容誤差範囲)"
 
@@ -2217,6 +2927,16 @@ msgstr ""
 "スクレイプ済みゲームリストのスクロール時のラグを減少\n"
 "(起動時間が長くなります)"
 
+msgid "DIRECTORY DEPTH TO INDEX"
+msgstr "インデックスを生成するフォルダ階層"
+
+msgid ""
+"Maximum depth scanned inside each ROM folder, to ignore subfolders with many "
+"files."
+msgstr ""
+"各ROMフォルダ内でスキャンする最大階層を設定し、多数のファイルを含むサブフォル"
+"ダは無視します"
+
 msgid "THREADED LOADING"
 msgstr "スレッド読み込み(CPUコアが複数ある場合)"
 
@@ -2230,7 +2950,7 @@ msgid "OPTIMIZE VIDEO VRAM USAGE"
 msgstr "動画再生にVRAMを使用"
 
 msgid "USE FILESYSTEM CACHE"
-msgstr ""
+msgstr "ファイルシステムキャッシュを使用"
 
 msgid "REBOOT REQUIRED TO APPLY THE NEW CONFIGURATION"
 msgstr "新しい構成を適用するには、再起動が必要です"
@@ -2250,6 +2970,9 @@ msgstr "更新を確認"
 msgid "UPDATE TYPE"
 msgstr "更新データ種類"
 
+msgid "ARCHITECTURE UPDATE"
+msgstr "アーキテクチャ 更新"
+
 msgid "APPLY UPDATE"
 msgstr "更新を適用"
 
@@ -2258,6 +2981,33 @@ msgstr "更新 開始"
 
 msgid "UPDATER IS ALREADY RUNNING"
 msgstr "更新は既に実行中です"
+
+msgid "START LOCAL MEDIA UPDATE"
+msgstr "ローカルメディア更新 開始"
+
+msgid "REALLY UPDATE FROM LOCAL MEDIA?"
+msgstr "ローカルメディアの更新をしますか?"
+
+msgid "SOFTWARE UPDATES VIA TORRENT"
+msgstr "トレント経由のソフトウェア更新"
+
+msgid "SHARE UPDATES VIA TORRENT"
+msgstr "トレント経由でアップデートを共有"
+
+msgid "Torrent update service started"
+msgstr "Torrent更新サービスを開始しました"
+
+msgid "Torrent update service stopped"
+msgstr "Torrent 更新サービスを停止しました"
+
+msgid "START UPDATE FROM TORRENT FILE"
+msgstr "トレントファイルからアップデートを開始"
+
+msgid "REALLY UPDATE FROM TORRENT FILE ?"
+msgstr "本当にトレントファイルから更新しますか？"
+
+msgid "DOWNLOAD STATUS"
+msgstr "ダウンロード状況"
 
 msgid "LANGUAGE"
 msgstr "言語"
@@ -2330,8 +3080,27 @@ msgstr "KODI 有効"
 msgid "LAUNCH KODI AT BOOT"
 msgstr "起動時に KODI 実行"
 
+msgid "ENABLE ROMM INTEGRATION"
+msgstr "ROMM統合を有効"
+
 msgid "HARDWARE"
 msgstr "ハードウェア"
+
+msgid "BATTERY CHARGING"
+msgstr "バッテリー充電"
+
+msgid "FAST"
+msgstr "高速"
+
+msgid "STANDARD"
+msgstr "標準"
+
+msgid "LONG LIFE"
+msgstr "長寿命"
+
+#, c-format
+msgid "Long life charges to about 80% to slow battery wear."
+msgstr "バッテリーの劣化を遅らせるため、80%程度まで充電する長寿命モード"
 
 msgid "Sets the display's resolution for emulationstation."
 msgstr ""
@@ -2346,6 +3115,22 @@ msgstr "音声プロファイル"
 
 msgid "Available options can change depending on current audio output."
 msgstr "現在の音声出力設定に応じて設定項目が変わる場合があります"
+
+msgid "HDR"
+msgstr "HDR"
+
+msgid "Allows HDR content such as Moonlight HDR streams to the display."
+msgstr ""
+"Moonlight HDR などのHDRコンテンツをディスプレイにストリーミング配信できます"
+
+msgid "VARIABLE REFRESH RATE"
+msgstr "可変リフレッシュレート"
+
+msgid ""
+"Lets the display follow the frame rate. Turn off if the screen flickers."
+msgstr ""
+"画面表示をフレームレートに追従させます。画面がちらつく場合はオフにしてくださ"
+"い"
 
 msgid "BOOT SPLASH"
 msgstr "ブートスプラッシュ映像"
@@ -2367,12 +3152,6 @@ msgstr "ゲーム実行前にBIOSを確認"
 
 msgid "MULTIMEDIA KEYS"
 msgstr "マルチメディアキー"
-
-msgid "ON"
-msgstr "オン"
-
-msgid "OFF"
-msgstr "オフ"
 
 msgid "BUTTON LED COLOR"
 msgstr "ボタン LED色"
@@ -2413,18 +3192,6 @@ msgstr "オン"
 msgid "OVERCLOCK"
 msgstr "オーバークロック"
 
-msgid "LED HARDWARE"
-msgstr "LED ハードウェア"
-
-msgid "ENABLE LED"
-msgstr " LED 有効"
-
-msgid "LED BRIGHTNESS"
-msgstr "LED 輝度"
-
-msgid "STORAGE"
-msgstr "ストレージ"
-
 msgid "STORAGE DEVICE"
 msgstr "ストレージデバイス"
 
@@ -2448,6 +3215,16 @@ msgstr "ネットワーク共有にアクセスするにはパスワードが必
 
 msgid "ROOT PASSWORD"
 msgstr "ルートパスワード"
+
+msgid "CPU SECURITY MITIGATIONS"
+msgstr "CPUセキュリティ対策"
+
+msgid ""
+"Disabling mitigations may improve performance on some systems at the cost of "
+"reduced protection against certain CPU vulnerabilities."
+msgstr ""
+"緩和策を無効にすると、一部のシステムではパフォーマンスが向上する可能性がある"
+"一方で、特定のCPUの脆弱性に対する保護機能が低下することになります。"
 
 msgid "LATENCY REDUCTION"
 msgstr "ちらつき軽減"
@@ -2480,9 +3257,6 @@ msgstr ""
 msgid "VARIABLE REFRESH RATE (G-SYNC, FREESYNC)"
 msgstr "可変リフレッシュレート（G-SYNC、FREESYNC）"
 
-msgid "VARIABLE REFRESH RATE"
-msgstr "可変リフレッシュレート"
-
 msgid ""
 "Don't deviate from core requested timing. G-Sync, FreeSync, HDMI 2.1 VRR."
 msgstr "コア要求のタイミングを調整(G-Sync、FreeSync、HDMI2.1VRR)"
@@ -2496,16 +3270,11 @@ msgstr "現在の設定"
 msgid "BIOS SETTINGS"
 msgstr "BIOS 設定"
 
-msgid "SAVESTATES"
-msgstr "ステートセーブ"
-
 msgid "AUTO SAVE/LOAD"
 msgstr "自動ステートセーブ/読込み"
 
-msgid "Load latest savestate on game launch and savestate when exiting game."
-msgstr ""
-"ゲームの起動時に最新のステートセーブを読込み、\n"
-"終了時にステートセーブを保存します"
+msgid "Load latest savestate on game launch and save state when exiting game."
+msgstr "ゲーム開始時にステートを読込み、終了時にステートセーブします"
 
 msgid "INCREMENTAL SAVESTATES"
 msgstr "ステートセーブの方法"
@@ -2802,6 +3571,12 @@ msgstr "音楽"
 msgid "FRONTEND MUSIC"
 msgstr "ES-BGM 再生"
 
+msgid "LOCAL FILES"
+msgstr ""
+
+msgid "MUSIC SOURCE"
+msgstr ""
+
 msgid "DISPLAY SONG TITLES"
 msgstr "BGM名の表示"
 
@@ -2832,11 +3607,55 @@ msgstr "操作音を有効"
 msgid "ENABLE VIDEO PREVIEW AUDIO"
 msgstr "デモ動画のBGMを有効"
 
+msgid "LINK ACCOUNT"
+msgstr ""
+
+msgid "LINKED AS"
+msgstr ""
+
+msgid "UNLINK ACCOUNT"
+msgstr ""
+
+msgid "UNLINK THIS ACCOUNT?"
+msgstr ""
+
+msgid "PLAYBACK"
+msgstr ""
+
+msgid "PLAYLIST"
+msgstr ""
+
+msgid "NEXT TRACK"
+msgstr ""
+
+#, c-format
+msgid "UNABLE TO CONNECT TO '%s'"
+msgstr "'%s' に接続できません"
+
+msgid "WI-FI NETWORKS"
+msgstr "Wi-Fiネットワーク"
+
+msgid "ADD A WI-FI NETWORK"
+msgstr "Wi-Fiネットワークを追加"
+
+msgid "WI-FI SSID"
+msgstr "WI-FI SSID"
+
+msgid "WI-FI KEY"
+msgstr "WI-FI キー"
+
+msgid "USE"
+msgstr "使用"
+
+msgid "FORGET"
+msgstr "削除"
+
+#, c-format
+msgid "ARE YOU SURE YOU WANT TO FORGET '%s' ?"
+msgstr "'%s' を削除しますか？"
+
 msgid "IP ADDRESS"
 msgstr "IP アドレス"
-
-msgid "CONNECTED"
-msgstr "接続中"
 
 msgid "INTERNET STATUS"
 msgstr "接続状態"
@@ -2844,26 +3663,20 @@ msgstr "接続状態"
 msgid "HOSTNAME"
 msgstr "ホスト名"
 
-msgid "ENABLE WIFI"
+msgid "ENABLE WI-FI"
 msgstr "WI-FI 有効"
 
-msgid "WIFI SSID"
-msgstr "WIFI SSID"
-
-msgid "WIFI KEY"
-msgstr "WIFI キー"
-
-msgid "WIFI COUNTRY"
-msgstr "WIFI 使用国"
+msgid "WI-FI COUNTRY"
+msgstr "WI-FI 使用国"
 
 msgid "N/A"
 msgstr "該当なし"
 
-msgid "WIFI ENABLED"
-msgstr "WIFI が有効になりました"
+msgid "WI-FI ENABLED"
+msgstr "WI-FI が有効になりました"
 
-msgid "WIFI CONFIGURATION ERROR"
-msgstr "WIFI 設定エラー"
+msgid "WI-FI CONFIGURATION ERROR"
+msgstr "WI-FI 設定エラー"
 
 msgid "QUICK ACCESS"
 msgstr "クイック アクセス"
@@ -2927,9 +3740,6 @@ msgstr "本当に終了しますか？"
 
 msgid "AUTO SAVE/LOAD ON GAME LAUNCH"
 msgstr "自動ステート読込みでゲームを開始"
-
-msgid "Load latest save state on game launch and save state when exiting game."
-msgstr "ゲーム開始時にステートを読込み、終了時にステートセーブします"
 
 msgid "SHOW CONTROLLER OVERLAYS"
 msgstr "コントローラーイメージを表示"
@@ -2998,7 +3808,7 @@ msgid "NO DRIVE SELECTED"
 msgstr "ドライブが選択されていません"
 
 msgid "Ejecting..."
-msgstr "取り出し中..."
+msgstr "取り出し中…"
 
 msgid "EDIT METADATA"
 msgstr "メタ情報を編集"
@@ -3034,13 +3844,6 @@ msgstr "接続解除"
 
 msgid "CONNECT"
 msgstr "接続"
-
-msgid "FORGET"
-msgstr "削除"
-
-#, c-format
-msgid "ARE YOU SURE YOU WANT TO FORGET '%s' ?"
-msgstr "'%s' を削除しますか？"
 
 #, c-format
 msgid "ARE YOU SURE YOU WANT TO CONNECT TO '%s' ?"
@@ -3233,7 +4036,7 @@ msgstr "サムネイル画像のパスを入力"
 msgid "Fan art"
 msgstr "ファンアート"
 
-msgid "enter path to fanart"
+msgid "enter path to fan art"
 msgstr "ファンアートのパスを入力"
 
 msgid "Title shot"
@@ -3396,16 +4199,19 @@ msgid "Screenscraper Game ID"
 msgstr "スクリーンスクレイパー ゲームID"
 
 msgid "MultiDisk"
-msgstr ""
+msgstr "マルチディスク"
 
 msgid "Loading system config..."
-msgstr "システム設定を読み込んでいます..."
+msgstr "システム設定を読み込んでいます…"
 
 msgid "SAVING METADATA. PLEASE WAIT..."
-msgstr "メタ情報の保存中。 お待ちください..."
+msgstr "メタ情報の保存中。 お待ちください…"
 
 msgid "DO YOU WANT TO SWITCH THE SCREEN ?"
 msgstr "画面を切り替えますか？"
+
+msgid "Local files"
+msgstr ""
 
 msgid "all games"
 msgstr "すべてのゲーム"
@@ -3425,8 +4231,8 @@ msgstr "4 プレイヤー"
 msgid "never played"
 msgstr "未プレイ"
 
-msgid "retroachievements"
-msgstr "retroachievements"
+msgid "RetroAchievements"
+msgstr "RetroAchievements"
 
 msgid "arcade"
 msgstr "アーケード"
@@ -3468,11 +4274,11 @@ msgid "Various"
 msgstr "いろいろ"
 
 #, c-format
-msgid "This collection contains %i game:%s"
-msgid_plural "This collection contains %i games, including:%s"
+msgid "This collection contains %i game: %s"
+msgid_plural "This collection contains %i games, including: %s"
 msgstr[0] ""
 "このコレクションには、次のような\n"
-"ゲームが %i 種あります :%s"
+"ゲームが %i 種あります: %s"
 
 msgid "INVALID CONTENT"
 msgstr "無効なコンテンツ"
@@ -3499,6 +4305,9 @@ msgstr "高評価"
 msgid "DISLIKED"
 msgstr "低評価"
 
+msgid "SCROLL"
+msgstr "スクロール"
+
 msgid "UPDATE AVAILABLE"
 msgstr "更新可能"
 
@@ -3523,11 +4332,14 @@ msgstr "コアがありません"
 msgid "UKNOWN ERROR"
 msgstr "不明なエラー"
 
+msgid "Checking for latest upgrade script..."
+msgstr "最新の更新スクリプトを確認中…"
+
 msgid "Collections"
 msgstr "コレクション"
 
 msgid "Searching for devices..."
-msgstr "機器を検出中..."
+msgstr "機器を検出中…"
 
 msgid "FORMATTING DEVICE"
 msgstr "デバイスのフォーマット"
@@ -3589,11 +4401,98 @@ msgstr "トラックボール"
 msgid "SPINNER"
 msgstr "スピナー"
 
+msgid "DOWNLOADED"
+msgstr "ダウンロード済"
+
 msgid "HAVING MEDIAS"
 msgstr "メディア有り"
 
 msgid "MISSING MEDIAS"
 msgstr "メディア無し"
+
+msgid "LAST SYNC"
+msgstr "最終同期"
+
+msgid "ROMM LIBRARY"
+msgstr "ロム図書館"
+
+msgid "CANCELLED"
+msgstr "キャンセル"
+
+msgid "SYNC INTERRUPTED"
+msgstr "同期が中断されました"
+
+msgid "MEDIA DOWNLOADED AGAIN"
+msgstr "メディアが再度ダウンロードされました"
+
+msgid "SYNCHRONIZATION CANCELLED"
+msgstr "同期がキャンセルされました"
+
+msgid "NOT CONFIGURED"
+msgstr "設定されていません"
+
+msgid "AUTHORIZATION REJECTED, PAIR THIS DEVICE AGAIN"
+msgstr "認証が拒否されました。このデバイスを再度ペアリングしてください。"
+
+msgid "SERVER UNREACHABLE"
+msgstr "サーバーに接続できません"
+
+msgid "INVALID SERVER RESPONSE"
+msgstr "無効なサーバー応答"
+
+msgid "SYNC FAILED"
+msgstr "同期に失敗"
+
+msgid "SYNCHRONIZING GAMES"
+msgstr "同期ゲーム"
+
+msgid "UPDATING GAMES"
+msgstr "ゲームのアップデート"
+
+msgid "UNABLE TO WRITE THE LIBRARY CACHE"
+msgstr "ライブラリキャッシュへの書き込みができません"
+
+msgid "SYNC INCOMPLETE"
+msgstr "同期が完了していません"
+
+msgid "ROMM LIBRARY UPDATED"
+msgstr "ROMMライブラリが更新されました"
+
+msgid "ROMM COLLECTIONS UPDATED"
+msgstr "ROMMコレクションが更新されました"
+
+msgid "DOWNLOADING MEDIA"
+msgstr "メディアのダウンロード"
+
+msgid "ROMM MEDIA DOWNLOADED"
+msgstr "ROMMメディアをダウンロードしました"
+
+msgid "A FOLDER WITH THIS NAME ALREADY EXISTS"
+msgstr "同名のフォルダが既に存在します"
+
+msgid "A FILE WITH THIS NAME ALREADY EXISTS"
+msgstr "同名のファイルが既に存在します"
+
+msgid "DOWNLOAD FAILED"
+msgstr "コピーに失敗"
+
+msgid "INSTALLATION FAILED"
+msgstr "インストールに失敗"
+
+msgid "THIS GAME IS NOT AVAILABLE ON ROMM"
+msgstr "このゲームはROMMでは利用できません"
+
+msgid "THIS DEVICE IS NOT PAIRED WITH ROMM"
+msgstr "このデバイスはROMMとペアリングされていません"
+
+msgid "UNABLE TO CREATE FOLDER"
+msgstr "フォルダを作成できません"
+
+msgid "THIS GAME IS NOT IN ROMM"
+msgstr "このゲームはROMには含まれていません"
+
+msgid "ROMM IS NOT CONFIGURED"
+msgstr "ROMMが設定されていません"
 
 msgid "SEARCHING RETROACHIEVEMENTS"
 msgstr "RetroAchievements を検索する"
@@ -3613,11 +4512,8 @@ msgstr "スクリーンリーダー無効"
 msgid "ENABLED"
 msgstr "有効"
 
-msgid "up/down"
-msgstr "上 / 下"
-
 msgid "WORKING..."
-msgstr "処理中..."
+msgstr "処理中…"
 
 msgid "accept"
 msgstr "了解"
@@ -3656,7 +4552,7 @@ msgstr "%s - 接続"
 msgid "%s disconnected"
 msgstr "%s - 切断"
 
-msgid "SHIFTS FOR UPPER,LOWER, AND SPECIAL"
+msgid "SHIFTS FOR UPPER, LOWER, AND SPECIAL"
 msgstr "大文字,小文字,特殊記号用の SHIFT"
 
 msgid "ALT GR"
@@ -3842,7 +4738,7 @@ msgstr ""
 "ターゲットに発射して較正"
 
 msgid "Reloaded the games list..."
-msgstr "ゲームリストを再読み込みしました..."
+msgstr "ゲームリストを再読み込みしました…"
 
 msgid "GAME DRIVE DETECTED"
 msgstr "ゲームドライブ検出"
@@ -3866,7 +4762,7 @@ msgid "(This will also apply on future boots)"
 msgstr "（これは将来のブートにも適用されます）"
 
 msgid "Merge requested... Please wait."
-msgstr "ゲームを結合しています...お待ちください"
+msgstr "ゲームを結合しています…お待ちください"
 
 msgid "MERGE FAILED"
 msgstr "マージに失敗"
@@ -3881,10 +4777,10 @@ msgid "NO, IGNORE FOREVER"
 msgstr "いいえ、永遠に無視します"
 
 msgid "Adding drive to ignore list..."
-msgstr "無視リストにドライブを追加しています..."
+msgstr "無視リストにドライブを追加しています…"
 
 msgid "YES, MERGE DRIVE"
-msgstr ""
+msgstr "はい、ドライブを結合します"
 
 msgid "NEW DRIVE DETECTED"
 msgstr "ゲームドライブ検出"
@@ -3896,7 +4792,7 @@ msgid "(ALL EXISTING DATA WILL BE ERASED)"
 msgstr "（既存のデータはすべて消去されます）"
 
 msgid "Starting format process..."
-msgstr "フォーマット処理を開始しています..."
+msgstr "フォーマット処理を開始しています…"
 
 msgid "FORMAT FAILED"
 msgstr "フォーマットに失敗"
@@ -3948,6 +4844,30 @@ msgid "%d second ago"
 msgid_plural "%d seconds ago"
 msgstr[0] "%d 秒前"
 
+#, c-format
+msgid "%s IS OFFLINE"
+msgstr ""
+
+#, c-format
+msgid "%s : NOTHING TO PLAY IN THIS PLAYLIST"
+msgstr ""
+
+#, c-format
+msgid "%s IS NOT ANSWERING"
+msgstr ""
+
+#~ msgid "up/down"
+#~ msgstr "上 / 下"
+
+#~ msgid ""
+#~ "Load latest savestate on game launch and savestate when exiting game."
+#~ msgstr ""
+#~ "ゲームの起動時に最新のステートセーブを読込み、\n"
+#~ "終了時にステートセーブを保存します"
+
+#~ msgid "FANART"
+#~ msgstr "ファンアート画像<fanart>"
+
 #~ msgid "BUILD IMAGE CACHE"
 #~ msgstr "追加したメタ情報ファイルを保存"
 
@@ -3964,9 +4884,9 @@ msgstr[0] "%d 秒前"
 #~ msgstr "今すぐこのドライブからゲームをマージ(結合)しますか?"
 
 #~ msgid "Merging drive... Please wait."
-#~ msgstr "ドライブをマージしています...お待ちください"
+#~ msgstr "ドライブをマージしています…お待ちください"
 
 #~ msgid "New drive content will be available after games list is refreshed..."
 #~ msgstr ""
 #~ "ゲーム リストが更新されると、新しいドライブ コンテンツが利用できるようにな"
-#~ "ります..."
+#~ "ります…"

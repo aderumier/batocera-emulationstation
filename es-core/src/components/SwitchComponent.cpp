@@ -2,6 +2,7 @@
 
 #include "resources/Font.h"
 #include "LocaleES.h"
+#include "TextToSpeech.h"
 
 SwitchComponent::SwitchComponent(Window* window, bool state, bool hasAuto, bool autoState) : GuiComponent(window), mImage(window), mState(state), mInitialState(state), mHasAuto(hasAuto), mAutoState(autoState), mInitialAutoState(autoState)
 {
@@ -14,9 +15,7 @@ SwitchComponent::SwitchComponent(Window* window, bool state, bool hasAuto, bool 
 	mImage.setImage(menuTheme->Icons.off);
 	mImage.setColorShift(menuTheme->Text.color);
 	mImage.setResize(0, height);
-
-	if (EsLocale::isRTL())
-		mImage.setFlipX(true);
+	updateAutoImage();
 
 	mSize = mImage.getSize();
 }
@@ -37,6 +36,12 @@ void SwitchComponent::onSizeChanged()
 	mImage.setSize(mSize);
 }
 
+void SwitchComponent::updateAutoImage() {
+  // assume that the auto state is not flippable (text by default), and that true/false are flippable
+  if(EsLocale::isRTL())
+    mImage.setFlipX(!(mHasAuto && mAutoState)); // don't flip when it is auto text
+}
+
 bool SwitchComponent::input(InputConfig* config, Input input)
 {
 	if(config->isMappedTo(BUTTON_OK, input) && input.value)
@@ -50,10 +55,12 @@ bool SwitchComponent::input(InputConfig* config, Input input)
 			} else {
 			       mAutoState = true;
 			}
+			updateAutoImage();
 		} else {
 			mState = !mState;
 		}
 		onStateChanged();
+		TextToSpeech::getInstance()->say((mHasAuto && mAutoState) ? _("AUTO") : (mState ? _("ENABLED") : _("DISABLED")));
 		return true;
 	}
 
@@ -65,7 +72,9 @@ bool SwitchComponent::input(InputConfig* config, Input input)
 			mAutoState = false;
 			mState = false;
 		}
+		updateAutoImage();
 		onStateChanged();
+		TextToSpeech::getInstance()->say((mHasAuto && mAutoState) ? _("AUTO") : (mState ? _("ENABLED") : _("DISABLED")));
 		return true;
 	}
 
@@ -77,7 +86,9 @@ bool SwitchComponent::input(InputConfig* config, Input input)
 			mAutoState = false;
 			mState = true;
 		}
+		updateAutoImage();
 		onStateChanged();
+		TextToSpeech::getInstance()->say((mHasAuto && mAutoState) ? _("AUTO") : (mState ? _("ENABLED") : _("DISABLED")));
 		return true;
 	}
 
@@ -115,6 +126,7 @@ void SwitchComponent::setValue(const std::string& statestring)
 {
 	if(mHasAuto && statestring == "auto") {
 		mAutoState = true;
+		updateAutoImage();
 	} else {
 		if (statestring == "true")
 		{
@@ -133,6 +145,7 @@ bool SwitchComponent::hasAuto() const {
 
 void SwitchComponent::setHasAuto(bool hasAuto) {
      mHasAuto = hasAuto;
+     updateAutoImage();
 }
 
 bool SwitchComponent::getAutoState() const {

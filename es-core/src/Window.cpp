@@ -292,7 +292,7 @@ void Window::input(InputConfig* config, Input input)
 // Notification messages
 static std::mutex mNotificationMessagesLock;
 
-void Window::displayNotificationMessage(std::string message, int duration)
+void Window::displayNotificationMessage(std::string message, int duration, const std::string& image)
 {
 	std::unique_lock<std::mutex> lock(mNotificationMessagesLock);
 
@@ -306,8 +306,9 @@ void Window::displayNotificationMessage(std::string message, int duration)
 	}
 
 	NotificationMessage msg;
-	msg.first = message;
-	msg.second = duration;
+	msg.message = message;
+	msg.duration = duration;
+	msg.image = image;
 	mNotificationMessages.push_back(msg);
 }
 
@@ -322,12 +323,12 @@ void Window::processNotificationMessages()
 	NotificationMessage msg = mNotificationMessages.back();
 	mNotificationMessages.pop_back();
 
-	LOG(LogDebug) << "Notification message :" << msg.first.c_str();
+	LOG(LogDebug) << "Notification message :" << msg.message.c_str();
 	
 	if (mNotificationPopups.size() == 0)
 		PowerSaver::pause();
 
-	auto infoPopup = new GuiInfoPopup(this, msg.first, msg.second);
+	auto infoPopup = new GuiInfoPopup(this, msg.message, msg.duration, msg.image);
 	mNotificationPopups.push_back(infoPopup);
 
 	layoutNotificationPopups();
@@ -400,7 +401,15 @@ void Window::layoutNotificationPopups()
 
 void Window::processSongTitleNotifications()
 {
-	if (AudioManager::getInstance()->songNameChanged())
+	// getInstance() opens the audio device, the control center has none
+	if (AudioManager::isInitialized())
+	{
+		std::string streamError = AudioManager::getInstance()->takeStreamError();
+		if (!streamError.empty())
+			displayNotificationMessage(streamError);
+	}
+
+	if (AudioManager::isInitialized() && AudioManager::getInstance()->songNameChanged())
 	{
 		if (Settings::getInstance()->getBool("audio.display_titles"))
 		{
@@ -422,7 +431,7 @@ void Window::processSongTitleNotifications()
 				}
 
 				lock.unlock();
-				displayNotificationMessage(_U("\uF028  ") + songName); // _("Now playing: ") + 
+				displayNotificationMessage(_U("\uF028  ") + songName, -1, AudioManager::getInstance()->getSongImage()); // _("Now playing: ") + 
 			}
 		}
 
@@ -833,7 +842,7 @@ void Window::render()
 				Vector2f topLeft = { gun->x() - pointerSize, gun->y() - pointerSize };
 				Vector2f bottomRight = { gun->x() + pointerSize, gun->y() + pointerSize };
 
-				auto aimColor = guns.size() == 1 ? 0xFFFFFFFF : _gunAimColors[gun->index() % _gunAimColors.size()];
+				auto aimColor = guns.size() == 1 ? 0xFFFFFFFF : (gun->color() != 0x00000000) ? gun->color() : _gunAimColors[gun->index() % _gunAimColors.size()];
 
 				if (gun->isLButtonDown() || gun->isRButtonDown())
 				{
@@ -844,10 +853,10 @@ void Window::render()
 				}
 
 				Renderer::Vertex vertices[4];
-				vertices[0] = { { topLeft.x() ,     topLeft.y() }, { 0.0f,          0.0f }, aimColor };
-				vertices[1] = { { topLeft.x() ,     bottomRight.y() }, { 0.0f,          1.0f }, aimColor };
-				vertices[2] = { { bottomRight.x(), topLeft.y() }, { 1.0f, 0.0f }, aimColor };
-				vertices[3] = { { bottomRight.x(), bottomRight.y() }, { 1.0f, 1.0f }, aimColor };
+				vertices[0] = { { topLeft.x() ,     topLeft.y() }, { 0.0f,          1.0f }, aimColor };
+				vertices[1] = { { topLeft.x() ,     bottomRight.y() }, { 0.0f,          0.0f }, aimColor };
+				vertices[2] = { { bottomRight.x(), topLeft.y() }, { 1.0f, 1.0f }, aimColor };
+				vertices[3] = { { bottomRight.x(), bottomRight.y() }, { 1.0f, 0.0f }, aimColor };
 
 				Renderer::drawTriangleStrips(&vertices[0], 4);
 			}
@@ -903,10 +912,10 @@ void Window::render()
 						aimColor = 0xC0FAFAFF;
 
 					Renderer::Vertex vertices[4];
-					vertices[0] = { { topLeft.x() ,     topLeft.y() }, { 0.0f,          1.0f }, aimColor };
-					vertices[1] = { { topLeft.x() ,     bottomRight.y() }, { 0.0f,          0.0f }, aimColor };
-					vertices[2] = { { bottomRight.x(), topLeft.y() }, { 1.0f, 1.0f }, aimColor };
-					vertices[3] = { { bottomRight.x(), bottomRight.y() }, { 1.0f, 0.0f }, aimColor };
+					vertices[0] = { { topLeft.x() ,     topLeft.y() }, { 0.0f,          0.0f }, aimColor };
+					vertices[1] = { { topLeft.x() ,     bottomRight.y() }, { 0.0f,          1.0f }, aimColor };
+					vertices[2] = { { bottomRight.x(), topLeft.y() }, { 1.0f, 0.0f }, aimColor };
+					vertices[3] = { { bottomRight.x(), bottomRight.y() }, { 1.0f, 1.0f }, aimColor };
 
 					Renderer::drawTriangleStrips(&vertices[0], 4);
 					break;
@@ -979,9 +988,18 @@ void Window::closeSplashScreen()
 	mSplash = nullptr;
 }
 
-void Window::renderHelpPromptsEarly(const Transform4x4f& transform)
+void Window::renderHelpPromptsEarly(const Transform4x4f& transform, unsigned char opacity)
 {
-	mHelp->render(transform);
+	if (opacity == 255)
+		mHelp->render(transform);
+	else if (opacity > 0)
+	{
+		auto previous = mHelp->getOpacity();
+		mHelp->setOpacity(opacity);
+		mHelp->render(transform);
+		mHelp->setOpacity(previous);
+	}
+
 	mRenderedHelpPrompts = true;
 }
 
@@ -1012,8 +1030,8 @@ void Window::setHelpPrompts(const std::vector<HelpPrompt>& prompts, const HelpSt
 				// yes, it has!
 
 				// can we combine? (dpad only)
-				if((it->first == "up/down" && addPrompts.at(mappedTo->second).first != "left/right") ||
-					(it->first == "left/right" && addPrompts.at(mappedTo->second).first != "up/down"))
+				if((it->first == "up/down" && addPrompts.at(mappedTo->second).first == "left/right") ||
+					(it->first == "left/right" && addPrompts.at(mappedTo->second).first == "up/down"))
 				{
 					// yes!
 					addPrompts.at(mappedTo->second).first = "up/down/left/right";
@@ -1242,8 +1260,11 @@ void Window::postToUiThread(const std::function<void()>& func, void* data)
 	{
 		mSleeping = false;
 		mTimeSinceLastInput = 0;
-		PowerSaver::pushRefreshEvent();
 	}
+
+	// In power saver standby the main loop blocks in SDL_WaitEventTimeout
+	// until the screensaver timeout: wake it, or the function waits for input.
+	PowerSaver::pushRefreshEvent();
 }
 
 void Window::processPostedFunctions()

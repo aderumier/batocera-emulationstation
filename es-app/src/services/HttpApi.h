@@ -18,6 +18,16 @@ public:
 
 	static std::string getRunnningGameInfo();
 
+	static std::string getRunningGameSaveStates();
+	static std::string getRunningGameAchievements();
+	static std::string getRunningGameAchievementsSummary();
+
+	static std::string getMusicInfo();
+	static std::string getMusicSources();
+	static std::string getMusicPlaylists();
+	static std::string getMusicQueue();
+
+
 	static std::string ToJson(SystemData* system, bool localpaths = false);
 	static std::string ToJson(FileData* file, bool localpaths = false);
 

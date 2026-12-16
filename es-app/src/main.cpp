@@ -1,6 +1,12 @@
 //EmulationStation, a graphical front-end for ROM browsing. Created by Alec "Aloshi" Lofquist.
 //http://www.aloshi.com
-
+#include "romm/RommSync.h"
+#include "romm/RommSaves.h"
+#include "romm/RommPlaySessions.h"
+#include "romm/RommMediaCache.h"
+#ifdef BATOCERA
+#include "controlcenter/ControlCenterApp.h"
+#endif
 #include "services/HttpServerThread.h"
 #include "guis/GuiDetectDevice.h"
 #include "guis/GuiMsgBox.h"
@@ -29,7 +35,6 @@
 #include "NetworkThread.h"
 #include "scrapers/ThreadedScraper.h"
 #include "ThreadedHasher.h"
-#include <FreeImage.h>
 #include "ImageIO.h"
 #include "components/VideoVlcComponent.h"
 #include <csignal>
@@ -54,6 +59,12 @@
 static std::string gPlayVideo;
 static int gPlayVideoDuration = 0;
 static bool enable_startup_game = true;
+#ifdef BATOCERA
+static bool gControlCenter = false;
+static bool gControlCenterHidden = false;
+static std::string gControlCenterXml;
+static std::string gControlCenterScreen;
+#endif
 
 bool parseArgs(int argc, char* argv[])
 {
@@ -169,6 +180,21 @@ bool parseArgs(int argc, char* argv[])
 		}else if(strcmp(argv[i], "--exit-on-reboot-required") == 0)
 		{
 			Settings::getInstance()->setBool("ExitOnRebootRequired", true);
+#ifdef BATOCERA
+		}else if(strcmp(argv[i], "--controlcenter") == 0)
+		{
+			gControlCenter = true;
+			enable_startup_game = false;
+		}else if(strcmp(argv[i], "--controlcenter-hidden") == 0)
+		{
+			gControlCenterHidden = true;
+		}else if(strcmp(argv[i], "--controlcenter-xml") == 0 && i < argc - 1)
+		{
+			gControlCenterXml = argv[++i];
+		}else if(strcmp(argv[i], "--controlcenter-screen") == 0 && i < argc - 1)
+		{
+			gControlCenterScreen = argv[++i];
+#endif
 		}else if(strcmp(argv[i], "--no-startup-game") == 0)
 		{
 		        enable_startup_game = false;
@@ -210,6 +236,24 @@ bool parseArgs(int argc, char* argv[])
 			int maxVRAM = atoi(argv[i + 1]);
 			Settings::getInstance()->setInt("MaxVRAM", maxVRAM);
 		}
+		else if (strcmp(argv[i], "--anti-aliasing") == 0)
+		{
+			if (i >= argc - 1)
+			{
+				std::cerr << "Invalid anti-aliasing supplied.";
+				return false;
+			}
+
+			int antiAliasing = atoi(argv[i + 1]);
+			if (antiAliasing != 0 && antiAliasing != 2 && antiAliasing != 4)
+			{
+				std::cerr << "Invalid anti-aliasing supplied.";
+				return false;
+			}
+
+			Settings::getInstance()->setInt("AntiAliasing", antiAliasing);
+			i++;
+		}
 		else if (strcmp(argv[i], "--force-kiosk") == 0)
 		{
 			Settings::getInstance()->setBool("ForceKiosk", true);
@@ -247,6 +291,7 @@ bool parseArgs(int argc, char* argv[])
 				"--windowed			not fullscreen, should be used with --resolution\n"
 				"--vsync [1/on or 0/off]		turn vsync on or off (default is on)\n"
 				"--max-vram [size]		Max VRAM to use in Mb before swapping. 0 for unlimited\n"
+				"--anti-aliasing [0, 2 or 4]	set MSAA anti-aliasing to disabled, 2x or 4x\n"
 				"--force-kid		Force the UI mode to be Kid\n"
 				"--force-kiosk		Force the UI mode to be Kiosk\n"
 				"--force-disable-filters		Force the UI to ignore applied filters in gamelist\n"
@@ -444,8 +489,13 @@ void launchStartupGame()
 // #include "utils/MathExpr.h"
 
 int main(int argc, char* argv[])
-{	
+{
 	// Utils::MathExpr::performUnitTests();
+
+#ifdef WIN32
+	// Must run before any window/message-queue APIs are touched.
+	Utils::Platform::setDpiAwareness();
+#endif
 
 	// signal(SIGABRT, signalHandler);
 	signal(SIGFPE, signalHandler);
@@ -494,10 +544,6 @@ int main(int argc, char* argv[])
 	}
 #endif
 
-	// call this ONLY when linking with FreeImage as a static library
-#ifdef FREEIMAGE_LIB
-	FreeImage_Initialise();
-#endif
 
 	//if ~/.emulationstation doesn't exist and cannot be created, bail
 	if(!verifyHomeFolderExists())
@@ -509,8 +555,12 @@ int main(int argc, char* argv[])
 		return 0;
 	}
 
-	//start the logger
-	Log::init();	
+	//start the logger, the control center keeps its own log
+#ifdef BATOCERA
+	Log::init(gControlCenter ? "es_controlcenter" : "es_log");
+#else
+	Log::init();
+#endif
 
 	LOG(LogInfo) << "EmulationStation - v" << PROGRAM_VERSION_STRING << ", built " << PROGRAM_BUILT_STRING;
 
@@ -519,6 +569,11 @@ int main(int argc, char* argv[])
 
 	// Set locale
 	setLocale(argv[0]);	
+
+#ifdef BATOCERA
+	if (gControlCenter)
+		return runControlCenter(argc, argv, gControlCenterXml, gControlCenterScreen, gControlCenterHidden);
+#endif
 
 #if !WIN32
 	if(enable_startup_game) {
@@ -614,6 +669,10 @@ int main(int argc, char* argv[])
 	NetworkThread* nthread = new NetworkThread(&window);
 	HttpServerThread httpServer(&window);
 
+	// RomM library synchronization in the background (no-op unless RomM is enabled and paired)
+	Romm::RommSync::start(&window);
+	Romm::RommSaves::recoverAsync(&window);
+
 	// tts
 	TextToSpeech::getInstance()->enable(Settings::getInstance()->getBool("TTS"), false);
 	
@@ -673,14 +732,26 @@ int main(int argc, char* argv[])
 
 	while(running)
 	{
-#ifdef WIN32	
-		int processStart = SDL_GetTicks();
-#endif
-
 		SDL_Event event;
 
-		bool ps_standby = PowerSaver::getState() && (int) SDL_GetTicks() - ps_time > PowerSaver::getMode();
-		if(ps_standby ? SDL_WaitEventTimeout(&event, PowerSaver::getTimeout()) : SDL_PollEvent(&event))
+		int screenSaverTimeout = screensaver.getNextUpdateTimeout();
+		bool screenSaverWait = screenSaverTimeout > 0;
+
+		bool ps_standby =
+			!screenSaverWait &&
+			PowerSaver::getState() &&
+			(int)SDL_GetTicks() - ps_time > PowerSaver::getMode();
+
+		int eventResult;
+
+		if (screenSaverWait)
+			eventResult = SDL_WaitEventTimeout(&event, screenSaverTimeout);
+		else if (ps_standby)
+			eventResult = SDL_WaitEventTimeout(&event, PowerSaver::getTimeout());
+		else
+			eventResult = SDL_PollEvent(&event);
+
+		if (eventResult)
 		{
 			// PowerSaver can push events to exit SDL_WaitEventTimeout immediatly
 			// Reset this event's state
@@ -713,7 +784,8 @@ int main(int argc, char* argv[])
 					      if (config->isMappedTo(hotkey_controlcenter, input))
 						{
 						  hotkeyPressed = false;
-						  ApiSystem::getInstance()->launchControlcenter();
+						  if (!toggleControlCenterInProcess(&window))
+							  ApiSystem::getInstance()->launchControlcenter();
 						  eventTaken = true;
 						}
 					    }
@@ -755,7 +827,7 @@ int main(int argc, char* argv[])
 			InputManager::getInstance()->updateGuns(&window);
 
 			// triggered if exiting from SDL_WaitEvent due to event
-			if (ps_standby)
+			if (ps_standby || (screenSaverWait && !screensaver.isScreenSaverActive()))
 				// show as if continuing from last event
 				lastTime = SDL_GetTicks();
 
@@ -766,6 +838,9 @@ int main(int argc, char* argv[])
 		{
 		  // check guns
 		  InputManager::getInstance()->updateGuns(&window);
+
+		  if (screenSaverWait)
+			ps_time = SDL_GetTicks();
 
 		  // If exitting SDL_WaitEventTimeout due to timeout. Trail considering
 		  // timeout as an event
@@ -790,17 +865,18 @@ int main(int argc, char* argv[])
 		TRYCATCH("Window.update" ,window.update(deltaTime))	
 		TRYCATCH("Window.render", window.render())
 
-/*
-#ifdef WIN32		
-		int processDuration = SDL_GetTicks() - processStart;
-		if (processDuration < timeLimit)
+		int fpsLimit = Settings::FpsLimit();
+		if (fpsLimit > 0)
 		{
-			int timeToWait = timeLimit - processDuration;
-			if (timeToWait > 0 && timeToWait < 25 && Settings::VSync())
-				Sleep(timeToWait);
+			int frameTime = (1000 + fpsLimit / 2) / fpsLimit;
+			int processDuration = SDL_GetTicks() - curTime;
+			if (processDuration < frameTime)
+			{
+				int timeToWait = frameTime - processDuration;
+				if (timeToWait > 0 && timeToWait < 100)
+					SDL_Delay(timeToWait);
+			}
 		}
-#endif
-*/
 
 		Renderer::swapBuffers();		
 	}
@@ -809,6 +885,9 @@ int main(int argc, char* argv[])
 		Settings::getInstance()->setBool("IgnoreGamelist", true);
 
 	WatchersManager::stop();
+	Romm::RommSync::stop();
+	Romm::RommPlaySessions::stop();
+	Romm::stopOnDemand();
 	ThreadedHasher::stop();
 	ThreadedScraper::stop();
 
@@ -826,10 +905,6 @@ int main(int argc, char* argv[])
 	SystemData::deleteSystems();
 	Scripting::exitScriptingEngine();
 
-	// call this ONLY when linking with FreeImage as a static library
-#ifdef FREEIMAGE_LIB
-	FreeImage_DeInitialise();
-#endif
 	
 	// Delete ViewController
 	while (window.peekGui() != nullptr)

@@ -4,6 +4,7 @@
 #include "resources/TextureResource.h"
 #include "Settings.h"
 #include "Log.h"
+#include "utils/Platform.h"
 #include <algorithm>
 #include <SDL.h>
 
@@ -192,7 +193,7 @@ void TextureDataManager::cleanupVRAM()
 	}
 }
 
-void TextureDataManager::load(std::shared_ptr<TextureData> tex, bool block)
+void TextureDataManager::load(std::shared_ptr<TextureData> tex, bool block, AnimatedImage* animation)
 {
 	// See if it's already loaded
 	if (tex->isLoaded() && !tex->isMaxSizeValid() && tex->getMemoryUsage(MemoryUsageType::Allocated) > 0)
@@ -205,7 +206,9 @@ void TextureDataManager::load(std::shared_ptr<TextureData> tex, bool block)
 
 	mLoader->remove(tex);	
 
-	if (!block)
+	if (animation)
+		tex->initAnimatedFrame(*animation);
+	else if (!block)
 		mLoader->load(tex);
 	else
 		tex->load();	
@@ -241,7 +244,8 @@ TextureLoader::~TextureLoader()
 void TextureLoader::threadProc()
 {
 #if WIN32
-	SetThreadDescription(GetCurrentThread(), L"TextureLoader::threadProc");
+	if (Utils::Platform::isWindows10())
+		SetThreadDescription(GetCurrentThread(), L"TextureLoader::threadProc");
 #endif
 
 	while (true)

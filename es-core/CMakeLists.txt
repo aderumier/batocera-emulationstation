@@ -9,6 +9,7 @@ set(CORE_HEADERS
 	${CMAKE_CURRENT_SOURCE_DIR}/src/GuiComponent.h
 	${CMAKE_CURRENT_SOURCE_DIR}/src/HelpStyle.h
 	${CMAKE_CURRENT_SOURCE_DIR}/src/HttpReq.h
+	${CMAKE_CURRENT_SOURCE_DIR}/src/GifAnimation.h
 	${CMAKE_CURRENT_SOURCE_DIR}/src/ImageIO.h
 	${CMAKE_CURRENT_SOURCE_DIR}/src/InputConfig.h
 	${CMAKE_CURRENT_SOURCE_DIR}/src/InputManager.h
@@ -54,6 +55,7 @@ set(CORE_HEADERS
 	${CMAKE_CURRENT_SOURCE_DIR}/src/components/PostProcessShaderComponent.h
 	${CMAKE_CURRENT_SOURCE_DIR}/src/components/StackPanelComponent.h
 	${CMAKE_CURRENT_SOURCE_DIR}/src/components/BusyComponent.h
+	${CMAKE_CURRENT_SOURCE_DIR}/src/components/QrCodeComponent.h
 	${CMAKE_CURRENT_SOURCE_DIR}/src/components/ButtonComponent.h
 	${CMAKE_CURRENT_SOURCE_DIR}/src/components/ClockComponent.h
 	${CMAKE_CURRENT_SOURCE_DIR}/src/components/ControllerActivityComponent.h
@@ -108,7 +110,6 @@ set(CORE_HEADERS
 	${CMAKE_CURRENT_SOURCE_DIR}/src/renderers/Renderer.h
 	${CMAKE_CURRENT_SOURCE_DIR}/src/renderers/Renderer_GL21.h
 	${CMAKE_CURRENT_SOURCE_DIR}/src/renderers/Renderer_GLES10.h
-	${CMAKE_CURRENT_SOURCE_DIR}/src/renderers/Renderer_GLES20.h
 	${CMAKE_CURRENT_SOURCE_DIR}/src/renderers/GlExtensions.h	
 
 	# Resources
@@ -120,6 +121,7 @@ set(CORE_HEADERS
 
 	# Utils
 	${CMAKE_CURRENT_SOURCE_DIR}/src/utils/FileSystemUtil.h
+	${CMAKE_CURRENT_SOURCE_DIR}/src/utils/qrcodegen.hpp
 	${CMAKE_CURRENT_SOURCE_DIR}/src/utils/StringUtil.h
 	${CMAKE_CURRENT_SOURCE_DIR}/src/utils/StringListLock.h
 	${CMAKE_CURRENT_SOURCE_DIR}/src/utils/TimeUtil.h
@@ -133,11 +135,18 @@ set(CORE_HEADERS
 	${CMAKE_CURRENT_SOURCE_DIR}/src/utils/Randomizer.h
 	${CMAKE_CURRENT_SOURCE_DIR}/src/utils/VectorEx.h
 	${CMAKE_CURRENT_SOURCE_DIR}/src/utils/HtmlColor.h
+	${CMAKE_CURRENT_SOURCE_DIR}/src/utils/tiny_webp.h
+	${CMAKE_CURRENT_SOURCE_DIR}/src/utils/stb_image.h
+	${CMAKE_CURRENT_SOURCE_DIR}/src/utils/StbGifFrameDecoder.h
+	${CMAKE_CURRENT_SOURCE_DIR}/src/utils/stb_image_resize2.h
+	${CMAKE_CURRENT_SOURCE_DIR}/src/utils/stb_image_write.h
 
 	# Watchers
 	${CMAKE_CURRENT_SOURCE_DIR}/src/watchers/WatchersManager.h
 	${CMAKE_CURRENT_SOURCE_DIR}/src/watchers/BatteryLevelWatcher.h
 	${CMAKE_CURRENT_SOURCE_DIR}/src/watchers/NetworkStateWatcher.h
+	${CMAKE_CURRENT_SOURCE_DIR}/src/streaming/MusicService.h
+	${CMAKE_CURRENT_SOURCE_DIR}/src/streaming/RestMusicService.h
 )
 
 set(CORE_SOURCES	
@@ -148,6 +157,7 @@ set(CORE_SOURCES
 	${CMAKE_CURRENT_SOURCE_DIR}/src/GuiComponent.cpp
 	${CMAKE_CURRENT_SOURCE_DIR}/src/HelpStyle.cpp
 	${CMAKE_CURRENT_SOURCE_DIR}/src/HttpReq.cpp
+	${CMAKE_CURRENT_SOURCE_DIR}/src/GifAnimation.cpp
 	${CMAKE_CURRENT_SOURCE_DIR}/src/ImageIO.cpp
 	${CMAKE_CURRENT_SOURCE_DIR}/src/InputConfig.cpp
 	${CMAKE_CURRENT_SOURCE_DIR}/src/InputManager.cpp
@@ -189,6 +199,7 @@ set(CORE_SOURCES
 	${CMAKE_CURRENT_SOURCE_DIR}/src/components/PostProcessShaderComponent.cpp
 	${CMAKE_CURRENT_SOURCE_DIR}/src/components/StackPanelComponent.cpp
 	${CMAKE_CURRENT_SOURCE_DIR}/src/components/BusyComponent.cpp
+	${CMAKE_CURRENT_SOURCE_DIR}/src/components/QrCodeComponent.cpp
 	${CMAKE_CURRENT_SOURCE_DIR}/src/components/ButtonComponent.cpp	
 	${CMAKE_CURRENT_SOURCE_DIR}/src/components/ClockComponent.cpp	
 	${CMAKE_CURRENT_SOURCE_DIR}/src/components/ControllerActivityComponent.cpp
@@ -240,7 +251,6 @@ set(CORE_SOURCES
 	${CMAKE_CURRENT_SOURCE_DIR}/src/renderers/Renderer.cpp
 	${CMAKE_CURRENT_SOURCE_DIR}/src/renderers/Renderer_GL21.cpp
 	${CMAKE_CURRENT_SOURCE_DIR}/src/renderers/Renderer_GLES10.cpp
-	${CMAKE_CURRENT_SOURCE_DIR}/src/renderers/Renderer_GLES20.cpp
 	${CMAKE_CURRENT_SOURCE_DIR}/src/renderers/GlExtensions.cpp	
 	${CMAKE_CURRENT_SOURCE_DIR}/src/renderers/Shader.cpp	
 
@@ -253,6 +263,7 @@ set(CORE_SOURCES
 
 	# Utils
 	${CMAKE_CURRENT_SOURCE_DIR}/src/utils/FileSystemUtil.cpp
+	${CMAKE_CURRENT_SOURCE_DIR}/src/utils/qrcodegen.cpp
 	${CMAKE_CURRENT_SOURCE_DIR}/src/utils/StringUtil.cpp
 	${CMAKE_CURRENT_SOURCE_DIR}/src/utils/StringListLock.cpp
 	${CMAKE_CURRENT_SOURCE_DIR}/src/utils/TimeUtil.cpp
@@ -268,7 +279,17 @@ set(CORE_SOURCES
 	${CMAKE_CURRENT_SOURCE_DIR}/src/watchers/WatchersManager.cpp
 	${CMAKE_CURRENT_SOURCE_DIR}/src/watchers/BatteryLevelWatcher.cpp
 	${CMAKE_CURRENT_SOURCE_DIR}/src/watchers/NetworkStateWatcher.cpp
+	${CMAKE_CURRENT_SOURCE_DIR}/src/streaming/MusicService.cpp
+	${CMAKE_CURRENT_SOURCE_DIR}/src/streaming/RestMusicService.cpp
 )
+
+if(${GLSystem} MATCHES "OpenGL ES 3.0")
+	LIST(APPEND CORE_HEADERS ${CMAKE_CURRENT_SOURCE_DIR}/src/renderers/Renderer_GLES30.h)
+	LIST(APPEND CORE_SOURCES ${CMAKE_CURRENT_SOURCE_DIR}/src/renderers/Renderer_GLES30.cpp)
+else()
+	LIST(APPEND CORE_HEADERS ${CMAKE_CURRENT_SOURCE_DIR}/src/renderers/Renderer_GLES20.h)
+	LIST(APPEND CORE_SOURCES ${CMAKE_CURRENT_SOURCE_DIR}/src/renderers/Renderer_GLES20.cpp)
+endif()
 
 # Keep Directory structure in Visual Studio
 if(MSVC)

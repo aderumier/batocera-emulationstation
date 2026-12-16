@@ -1,225 +1,339 @@
 #include "ImageIO.h"
+#include "GifAnimation.h"
 
 #include "Log.h"
-#include <FreeImage.h>
+#include <climits>
 #include <string.h>
 #include "utils/FileSystemUtil.h"
 #include "utils/StringUtil.h"
-#include <sstream>
-#include <fstream>
-#include <map>
-#include <unordered_map>
-#include <mutex>
 #include "renderers/Renderer.h"
-#include "Paths.h"
-#include "math/Vector4f.h"
+#include "resources/ResourceManager.h"
+#include <cmath>
+#include <cstdint>
+#include <limits>
+#include <memory>
+#include <new>
+
+#define twp_STATIC
+#define twp_IMPLEMENTATION
+#include "utils/tiny_webp.h"
+
+#define STB_IMAGE_RESIZE_STATIC
+#define STB_IMAGE_RESIZE_IMPLEMENTATION
+#include "utils/stb_image_resize2.h"
+
+#define STBI_NO_STDIO
+#include "utils/stb_image.h"
 
 const MaxSizeInfo MaxSizeInfo::Empty;
 
-unsigned char* ImageIO::loadFromMemoryRGBA32(const unsigned char * data, const size_t size, size_t & width, size_t & height, MaxSizeInfo* maxSize, Vector2i* baseSize, Vector2i* packedSize, int subImageIndex)
+Vector2i ImageIO::getRasterOutputSize(
+	const Vector2i& sourceSize, const MaxSizeInfo* maxSize, const Vector2i& screenSize)
+{
+	if (maxSize == nullptr)
+		return sourceSize;
+
+	const int maxX = (int)Math::round(maxSize->x());
+	const int maxY = (int)Math::round(maxSize->y());
+
+	if (maxX <= 0 || maxY <= 0 || (sourceSize.x() <= maxX && sourceSize.y() <= maxY))
+	{
+		return sourceSize;
+	}
+
+	Vector2i output = adjustPictureSize(sourceSize, Vector2i(maxX, maxY), maxSize->externalZoom());
+
+	if (output.x() > screenSize.x() || output.y() > screenSize.y())
+		output = adjustPictureSize(output, screenSize, false);
+
+	return output;
+}
+
+namespace
+{
+	uint32_t readPngUint32(const unsigned char* p)
+	{
+		return (uint32_t(p[0]) << 24) | (uint32_t(p[1]) << 16) |
+			(uint32_t(p[2]) << 8) | p[3];
+	}
+
+	// The gamma tag comes before the palette and image data.
+	uint32_t pngGamma(const unsigned char* data, size_t size)
+	{
+		for (size_t pos = 8; size - pos >= 12; )
+		{
+			const auto length = readPngUint32(data + pos);
+			const auto type = data + pos + 4;
+			if (length > size - pos - 12 || !memcmp(type, "IDAT", 4) || !memcmp(type, "PLTE", 4))
+				break;
+			if (!memcmp(type, "gAMA", 4) && length == 4)
+				return readPngUint32(type + 4);
+			pos += length + 12;
+		}
+		return 0;
+	}
+
+	void applyGamma(unsigned char* pixels,
+		size_t count, const unsigned char* table)
+	{
+		for (size_t i = 0; i < count; ++i, pixels += 4)
+		{
+			pixels[0] = table[pixels[0]];
+			pixels[1] = table[pixels[1]];
+			pixels[2] = table[pixels[2]];
+		}
+	}
+
+	bool isWebPImage(const unsigned char* data, size_t size)
+	{
+		return size >= 12 && !memcmp(data, "RIFF", 4) && !memcmp(data + 8, "WEBP", 4);
+	}
+
+	unsigned char* decodeStbRGBA(const unsigned char* data, int size, int& sourceWidth, int& sourceHeight,
+		bool& correctGamma, unsigned char (&gammaTable)[256])
+	{
+		const bool isPng =
+			size >= 8 &&
+			data[0] == 0x89 && data[1] == 'P' &&
+			data[2] == 'N' && data[3] == 'G' &&
+			data[4] == 0x0D && data[5] == 0x0A &&
+			data[6] == 0x1A && data[7] == 0x0A;
+
+		const auto gamma = isPng ? pngGamma(data, size) : 0;
+		const double displayGamma = 2.2 * gamma / 100000.0;
+		// Match libpng: round the exponent to five decimal places and use a 5% threshold.
+		const double exponent = gamma ? std::round(100000.0 / displayGamma) / 100000.0 : 1.0;
+		correctGamma = gamma && (displayGamma < 0.95 || exponent < 0.95);
+		const bool wideGamma = correctGamma && size > 24 && data[24] == 16;
+		if (correctGamma && !wideGamma)
+		{
+			for (int i = 0; i < 256; ++i)
+				gammaTable[i] = static_cast<unsigned char>(std::lround(255 * std::pow(i / 255.0, exponent)));
+		}
+
+		int channels = 0;
+
+		if (wideGamma)
+		{
+			std::unique_ptr<stbi_us, decltype(&stbi_image_free)> wide(
+				stbi_load_16_from_memory(data, static_cast<int>(size), &sourceWidth, &sourceHeight,
+					&channels, 4), stbi_image_free);
+			if (!wide) return nullptr;
+			// Apply the transfer curve before reducing 16-bit channels to eight bits.
+			const size_t count = size_t(sourceWidth) * sourceHeight * 4;
+			auto reduced = reinterpret_cast<unsigned char*>(wide.get());
+			for (size_t i = 0; i < count; ++i)
+				reduced[i] = (i % 4 == 3) ? wide.get()[i] >> 8 : static_cast<unsigned char>(
+					std::lround(255 * std::pow(wide.get()[i] / 65535.0, exponent)));
+			correctGamma = false;
+			return reinterpret_cast<unsigned char*>(wide.release());
+		}
+		return stbi_load_from_memory(data, size, &sourceWidth, &sourceHeight, &channels, 4);
+	}
+
+	ImagePixels loadRasterRGBA(
+		const unsigned char* data, size_t size,
+		size_t& width, size_t& height,
+		MaxSizeInfo* maxSize, Vector2i* baseSize, Vector2i* packedSize)
+	{
+		if (size > INT_MAX) return nullptr;
+		int sourceWidth = 0, sourceHeight = 0;
+		const bool isWebP = isWebPImage(data, size);
+		bool correctGamma = false;
+		unsigned char gammaTable[256];
+		ImagePixels pixels;
+		if (isWebP)
+			pixels.reset(twp_read_from_memory(const_cast<unsigned char*>(data), static_cast<int>(size),
+				&sourceWidth, &sourceHeight, twp_FORMAT_RGBA, 0));
+		else
+			pixels.reset(decodeStbRGBA(data, static_cast<int>(size), sourceWidth, sourceHeight,
+				correctGamma, gammaTable));
+		if (!pixels) return nullptr;
+
+		const int maxStride = std::numeric_limits<int>::max();
+		if (sourceWidth <= 0 || sourceHeight <= 0 || sourceWidth > maxStride / 4)
+			return nullptr;
+
+		const Vector2i target = ImageIO::getRasterOutputSize(
+			Vector2i(sourceWidth, sourceHeight), maxSize,
+			Vector2i(Renderer::getScreenWidth(), Renderer::getScreenHeight()));
+
+		if (target.x() <= 0 || target.y() <= 0 || target.x() > maxStride / 4)
+			return nullptr;
+
+		const size_t rowBytes = static_cast<size_t>(target.x()) * 4;
+		if (static_cast<size_t>(target.y()) >
+			std::numeric_limits<size_t>::max() / rowBytes)
+			return nullptr;
+
+		const bool resized = target.x() != sourceWidth || target.y() != sourceHeight;
+
+		if (correctGamma)
+			applyGamma(pixels.get(), size_t(sourceWidth) * sourceHeight, gammaTable);
+
+		if (resized)
+		{
+			auto output = allocateImagePixels(rowBytes * target.y());
+			if (!output || !stbir_resize(
+				pixels.get(), sourceWidth, sourceHeight, sourceWidth * 4,
+				output.get(), target.x(), target.y(), static_cast<int>(rowBytes),
+				isWebP ? STBIR_RGBA : STBIR_4CHANNEL, STBIR_TYPE_UINT8,
+				STBIR_EDGE_CLAMP, STBIR_FILTER_BOX))
+				return nullptr;
+			pixels = std::move(output);
+		}
+
+		width = target.x();
+		height = target.y();
+
+		if (baseSize != nullptr)
+			*baseSize = Vector2i(sourceWidth, sourceHeight);
+
+		if (packedSize != nullptr)
+			*packedSize = resized ? target : Vector2i(0, 0);
+
+		return pixels;
+	}
+
+
+}
+
+namespace
+{
+	bool validRgbaSize(int width, int height)
+	{
+		return width > 0 && height > 0 && width <= INT_MAX / 4 / height;
+	}
+}
+
+struct AnimatedImage::State
+{
+	std::unique_ptr<GifAnimation> decoder;
+	STBIR_RESIZE resizeSampler{};
+	Vector2i samplerTargetSize{};
+
+	~State() { stbir_free_samplers(&resizeSampler); }
+};
+
+AnimatedImage::AnimatedImage(std::unique_ptr<State> state) : mState(std::move(state)) {}
+AnimatedImage::~AnimatedImage() = default;
+
+std::unique_ptr<AnimatedImage> AnimatedImage::open(std::shared_ptr<const unsigned char> bytes, size_t length)
+{
+	return open(std::move(bytes), length, -1);
+}
+
+std::unique_ptr<AnimatedImage> AnimatedImage::open(std::shared_ptr<const unsigned char> bytes, size_t length, int requiredFrame)
+{
+	auto decoder = GifAnimation::open(std::move(bytes), length, requiredFrame);
+	if (!decoder) return nullptr;
+	std::unique_ptr<State> state(new State());
+	state->decoder = std::move(decoder);
+	return std::unique_ptr<AnimatedImage>(new AnimatedImage(std::move(state)));
+}
+
+int AnimatedImage::frameCount() const { return mState->decoder->frameCount(); }
+int AnimatedImage::frameDelay() const { return mState->decoder->frameDelay(); }
+
+Vector2i AnimatedImage::sourceSize() const
+{
+	return mState->decoder->sourceSize();
+}
+
+bool AnimatedImage::render(int index, Vector2i target, unsigned char* output)
+{
+	auto& state = *mState;
+	if (!output || !validRgbaSize(target.x(), target.y())) return false;
+	const auto* pixels = state.decoder->decodeFrame(index);
+	if (!pixels) return false;
+	const auto source = sourceSize();
+	const int stride = 4 * target.x();
+	const bool resize = target != source;
+	if (resize)
+	{
+		if (target != state.samplerTargetSize)
+		{
+			stbir_free_samplers(&state.resizeSampler);
+			state.samplerTargetSize = {};
+			stbir_resize_init(&state.resizeSampler, pixels, source.x(), source.y(), source.x() * 4,
+				output, target.x(), target.y(), stride, STBIR_RGBA, STBIR_TYPE_UINT8);
+			stbir_set_filters(&state.resizeSampler, STBIR_FILTER_BOX, STBIR_FILTER_BOX);
+			if (!stbir_build_samplers(&state.resizeSampler)) return false;
+			state.samplerTargetSize = target;
+		}
+		else
+			stbir_set_buffer_ptrs(&state.resizeSampler, pixels, source.x() * 4, output, stride);
+		if (!stbir_resize_extended(&state.resizeSampler)) return false;
+	}
+	else
+		memcpy(output, pixels, size_t(source.y()) * stride);
+	return true;
+}
+
+ImagePixels AnimatedImage::renderFrame(int index, MaxSizeInfo* maxSize, size_t& width, size_t& height,
+	Vector2i* baseSize, Vector2i* packedSize)
+{
+	const auto original = sourceSize();
+	const auto target = ImageIO::getRasterOutputSize(original, maxSize, Vector2i(Renderer::getScreenWidth(), Renderer::getScreenHeight()));
+	if (!validRgbaSize(target.x(), target.y())) return nullptr;
+	auto pixels = allocateImagePixels(size_t(target.x()) * target.y() * 4);
+	if (!pixels || !render(index, target, pixels.get())) return nullptr;
+	width = target.x();
+	height = target.y();
+	if (baseSize) *baseSize = original;
+	if (packedSize && target != original) *packedSize = target;
+	return pixels;
+}
+
+ImagePixels ImageIO::loadFromMemoryRGBA32(const unsigned char * data, const size_t size, size_t & width, size_t & height, MaxSizeInfo* maxSize, Vector2i* baseSize, Vector2i* packedSize, int subImageIndex)
 {
 	LOG(LogDebug) << "ImageIO::loadFromMemoryRGBA32";
 
 	if (baseSize != nullptr)
 		*baseSize = Vector2i(0, 0);
 
-	if (baseSize != nullptr)
+	if (packedSize != nullptr)
 		*packedSize = Vector2i(0, 0);
 
-	std::vector<unsigned char> rawData;
 	width = 0;
 	height = 0;
-	FIMEMORY * fiMemory = FreeImage_OpenMemory((BYTE *)data, (DWORD)size);
-	if (fiMemory != nullptr) 
+
+	if (data == nullptr || size == 0)
+		return nullptr;
+
+	if (GifAnimation::matches(data, size))
 	{
-		//detect the filetype from data
-		FREE_IMAGE_FORMAT format = FreeImage_GetFileTypeFromMemory(fiMemory);
-		if (format != FIF_UNKNOWN && FreeImage_FIFSupportsReading(format))
-		{			
-			// file type is supported. load image
-			FIMULTIBITMAP* fiMultiBitmap = nullptr;
-			FIBITMAP* fiBitmap = nullptr;
-
-			if (subImageIndex < 0)
-				fiBitmap = FreeImage_LoadFromMemory(format, fiMemory);
-			else 
-			{
-				fiMultiBitmap = FreeImage_LoadMultiBitmapFromMemory(format, fiMemory, GIF_PLAYBACK);
-				if (fiMultiBitmap == nullptr)
-					fiBitmap = FreeImage_LoadFromMemory(format, fiMemory);
-				else
-				{
-					fiBitmap = FreeImage_LockPage(fiMultiBitmap, subImageIndex);
-					if (fiBitmap == nullptr)
-						FreeImage_CloseMultiBitmap(fiMultiBitmap);				
-				}
-			}
-			
-			if (fiBitmap != nullptr)
-			{
-				//loaded. convert to 32bit if necessary
-				const int bitsPerPixel = FreeImage_GetBPP(fiBitmap);
-				if ((fiMultiBitmap != nullptr && bitsPerPixel != 32) || (fiMultiBitmap == nullptr && bitsPerPixel != 32 && bitsPerPixel != 24 && bitsPerPixel != 8))
-				{
-					FIBITMAP * fiConverted = FreeImage_ConvertTo32Bits(fiBitmap);
-					if (fiConverted != nullptr)
-					{
-						//free original bitmap data
-						if (fiMultiBitmap != nullptr)
-						{
-							FreeImage_UnlockPage(fiMultiBitmap, fiBitmap, false);
-							FreeImage_CloseMultiBitmap(fiMultiBitmap);
-							fiMultiBitmap = nullptr;
-						}
-						else
-							FreeImage_Unload(fiBitmap);
-
-						fiBitmap = fiConverted;
-					}
-				}
-
-				if (fiBitmap != nullptr)
-				{
-					width = FreeImage_GetWidth(fiBitmap);
-					height = FreeImage_GetHeight(fiBitmap);
-
-					if (baseSize != nullptr)
-						*baseSize = Vector2i(width, height);
-
-					size_t maxX = maxSize == nullptr ? 0 : (size_t) Math::round(maxSize->x());
-					size_t maxY = maxSize == nullptr ? 0 : (size_t) Math::round(maxSize->y());
-
-					if (maxSize != nullptr && maxX > 0 && maxY > 0 && (width > maxX || height > maxY))
-					{
-						Vector2i sz = adjustPictureSize(Vector2i(width, height), Vector2i(maxX, maxY), maxSize->externalZoom());
-
-						if (sz.x() > Renderer::getScreenWidth() || sz.y() > Renderer::getScreenHeight())
-							sz = adjustPictureSize(sz, Vector2i(Renderer::getScreenWidth(), Renderer::getScreenHeight()), false);
-						
-						if (sz.x() != width || sz.y() != height)
-						{
-							LOG(LogDebug) << "ImageIO : rescaling image from " << std::string(std::to_string(width) + "x" + std::to_string(height)).c_str() << " to " << std::string(std::to_string(sz.x()) + "x" + std::to_string(sz.y())).c_str();
-
-							FIBITMAP* imageRescaled = FreeImage_Rescale(fiBitmap, sz.x(), sz.y(), FILTER_BOX);
-
-							if (fiMultiBitmap != nullptr)
-							{
-								FreeImage_UnlockPage(fiMultiBitmap, fiBitmap, false);
-								FreeImage_CloseMultiBitmap(fiMultiBitmap);
-								fiMultiBitmap = nullptr;
-							}
-							else
-								FreeImage_Unload(fiBitmap);
-
-							fiBitmap = imageRescaled;
-
-							width = FreeImage_GetWidth(fiBitmap);
-							height = FreeImage_GetHeight(fiBitmap);
-
-							if (packedSize != nullptr)
-								*packedSize = Vector2i(width, height);
-						}
-					}
-
-					unsigned char* tempData = new unsigned char[width * height * 4];
-											
-					const size_t w = width;
-					const size_t h = height;
-					const int pitch = FreeImage_GetPitch(fiBitmap);
-					const unsigned char* bits = FreeImage_GetBits(fiBitmap);
-					const int bpp = FreeImage_GetBPP(fiBitmap);
-
-					if (bpp == 32)
-					{
-						for (size_t y = 0; y < h; y++)
-						{
-							const unsigned int* argb = (const unsigned int*)(bits + y * pitch);
-							unsigned int* abgr = (unsigned int*)(tempData + y * w * 4);
-
-							for (size_t x = 0; x < w; x++)
-							{
-								const unsigned int c = argb[x];
-								abgr[x] = (c & 0xFF00FF00) | ((c & 0xFF) << 16) | ((c >> 16) & 0xFF);
-							}
-						}
-					}
-					else if (bpp == 24)
-					{
-						for (size_t y = 0; y < h; y++)
-						{
-							const unsigned char* src = bits + y * pitch;
-							unsigned int* abgr = (unsigned int*)(tempData + y * w * 4);
-							for (size_t x = 0; x < w; x++)
-							{
-								const unsigned char r = src[x * 3 + 0];
-								const unsigned char g = src[x * 3 + 1];
-								const unsigned char b = src[x * 3 + 2];
-								abgr[x] = (0xFF << 24) | (r << 16) | (g << 8) | b;
-							}
-						}
-					}
-					else if (bpp == 8)
-					{
-						RGBQUAD* palette = FreeImage_GetPalette(fiBitmap);
-						BOOL hasTransparency = FreeImage_IsTransparent(fiBitmap);
-						BYTE* transTable = FreeImage_GetTransparencyTable(fiBitmap); // alpha par index de palette
-
-						for (size_t y = 0; y < h; y++)
-						{
-							const unsigned char* src = bits + y * pitch;
-							unsigned int* abgr = (unsigned int*)(tempData + y * w * 4);
-							for (size_t x = 0; x < w; x++)
-							{
-								const BYTE idx = src[x];
-								const RGBQUAD& color = palette[idx];
-								const BYTE alpha = (hasTransparency && transTable) ? transTable[idx] : 0xFF;
-								abgr[x] = (alpha << 24) | (color.rgbBlue << 16) | (color.rgbGreen << 8) | color.rgbRed;
-							}
-						}
-					}
-
-					if (fiMultiBitmap)
-					{
-						FreeImage_UnlockPage(fiMultiBitmap, fiBitmap, false);
-						FreeImage_CloseMultiBitmap(fiMultiBitmap);
-					}
-					else
-						FreeImage_Unload(fiBitmap);
-
-					FreeImage_CloseMemory(fiMemory);
-
-					return tempData;
-				}
-			}
-			else
-			{
-				LOG(LogError) << "Error - Failed to load image from memory!";
-			}
-		}
-		else
-		{
-			LOG(LogError) << "Error - File type " << (format == FIF_UNKNOWN ? "unknown" : "unsupported") << "!";
-		}
-		//free FIMEMORY again
-		FreeImage_CloseMemory(fiMemory);
+		// The synchronous call owns the lifetime of the borrowed input.
+		auto gif = AnimatedImage::open(std::shared_ptr<const unsigned char>(std::shared_ptr<const unsigned char>(), data), size, std::max(0, subImageIndex));
+		if (!gif) return nullptr;
+		return gif->renderFrame(std::max(0, subImageIndex), maxSize, width, height, baseSize, packedSize);
 	}
 
-	return nullptr;
+	if (subImageIndex > 0)
+		return nullptr;
+	return loadRasterRGBA(data, size, width, height, maxSize, baseSize, packedSize);
 }
 
-void ImageIO::flipPixelsVert(unsigned char* imagePx, const size_t& width, const size_t& height)
+bool ImageIO::resizeForScraper(const unsigned char* data, int length, int& width, int& height,
+	std::vector<unsigned char>& output)
 {
-	unsigned int temp;
-	unsigned int* arr = (unsigned int*)imagePx;
-	for(size_t y = 0; y < height / 2; y++)
-	{
-		for(size_t x = 0; x < width; x++)
-		{
-			temp = arr[x + (y * width)];
-			arr[x + (y * width)] = arr[x + (height * width) - ((y + 1) * width)];
-			arr[x + (height * width) - ((y + 1) * width)] = temp;
-		}
-	}
+	int w, h, channels;
+	if (!stbi_info_from_memory(data, length, &w, &h, &channels) || w <= 0 || h <= 0 ||
+		width < 0 || height < 0) return false;
+	if (!width) width = static_cast<int>(std::min<int64_t>(INT_MAX, int64_t(height) * w / h));
+	else if (!height) height = static_cast<int>(std::min<int64_t>(INT_MAX, int64_t(width) * h / w));
+	if (w <= width && h <= height) return true;
+	if (!validRgbaSize(width, height)) return false;
+	bool correctGamma = false;
+	unsigned char gammaTable[256];
+	std::unique_ptr<unsigned char, decltype(&stbi_image_free)> pixels(
+		decodeStbRGBA(data, length, w, h, correctGamma, gammaTable), stbi_image_free);
+	if (!pixels) return false;
+	if (correctGamma)
+		applyGamma(pixels.get(), size_t(w) * h, gammaTable);
+	output.resize(size_t(width) * height * 4);
+	return stbir_resize(pixels.get(), w, h, 0, output.data(), width, height, 0,
+		STBIR_4CHANNEL, STBIR_TYPE_UINT8, STBIR_EDGE_CLAMP, STBIR_FILTER_TRIANGLE) != nullptr;
 }
 
 Vector2f ImageIO::adjustPictureSizeF(Vector2f imageSize, Vector2f maxSize, bool externSize)
@@ -323,72 +437,16 @@ bool ImageIO::getMultiBitmapInformation(const std::string& path, int& totalFrame
 	totalFrames = 1;
 	frameTime = 0;
 
-	FREE_IMAGE_FORMAT fileFormat;
-
-#if WIN32
-	fileFormat = FreeImage_GetFileTypeU(Utils::String::convertToWideString(path).c_str());
-#else
-	fileFormat = FreeImage_GetFileType(path.c_str());
-#endif
-
-	if (fileFormat != FIF_GIF && fileFormat != FIF_PNG)
-		return false;
-
-	if (!FreeImage_FIFSupportsReading(fileFormat))
-		return false;
-
-	auto size = Utils::FileSystem::getFileSize(path);
-	if (size < 4)
-		return false;
-
-	unsigned char* data = new unsigned char[size]();
-	if (data == nullptr)
-		return false;
-
-#if WIN32
-	std::ifstream stream(Utils::String::convertToWideString(path), std::ios::binary);
-#else
-	std::ifstream stream(path, std::ios::binary);
-#endif
-
-	stream.read((char*)data, size);
-	stream.close();
-
-	bool result = false;
-
-	FIMEMORY* fiMemory = FreeImage_OpenMemory((BYTE *)data, (DWORD)size);
-	if (fiMemory != nullptr)
+	if (Utils::String::toLower(Utils::FileSystem::getExtension(path)) == ".gif")
 	{
-		auto fiMultiBitmap = FreeImage_LoadMultiBitmapFromMemory(fileFormat, fiMemory);
-		if (fiMultiBitmap != nullptr)
-		{
-			auto fiBitmap = FreeImage_LockPage(fiMultiBitmap, 0);
-			if (fiBitmap != nullptr)
-			{
-				totalFrames = FreeImage_GetPageCount(fiMultiBitmap);
-				if (totalFrames > 1)
-				{
-					FITAG* tagFrameTime = nullptr;
-					FreeImage_GetMetadata(FIMD_ANIMATION, fiBitmap, "FrameTime", &tagFrameTime);
-					if (tagFrameTime != nullptr && FreeImage_GetTagCount(tagFrameTime))
-						frameTime = *static_cast<const uint32_t*>(FreeImage_GetTagValue(tagFrameTime));
-
-					if (frameTime == 0)
-						frameTime = 100;
-
-					result = true;
-				}
-
-				FreeImage_UnlockPage(fiMultiBitmap, fiBitmap, false);
-			}
-
-			FreeImage_CloseMultiBitmap(fiMultiBitmap, 0);
-		}
-
-		FreeImage_CloseMemory(fiMemory);
+		auto source = ResourceManager::getInstance()->getFileData(path);
+		int frames = 0;
+		int firstDelay = 100;
+		if (!GifAnimation::readMetadata(source.ptr.get(), source.length, frames, firstDelay) || frames < 2) return false;
+		totalFrames = frames;
+		frameTime = firstDelay;
+		return true;
 	}
 
-	delete[] data;
-
-	return result;
+	return false;
 }

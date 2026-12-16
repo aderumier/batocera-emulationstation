@@ -28,6 +28,7 @@
 #include "BindingManager.h"
 #include "guis/GuiRetroAchievements.h"
 #include "components/CarouselComponent.h"
+#include "watchers/NetworkStateWatcher.h"
 
 SystemView::SystemView(Window* window) : GuiComponent(window),
 	mViewNeedsReload(true),
@@ -58,10 +59,12 @@ SystemView::SystemView(Window* window) : GuiComponent(window),
 
 	setSize((float)Renderer::getScreenWidth(), (float)Renderer::getScreenHeight());
 	populate();
+	WatchersManager::RegisterNotify(this);
 }
 
 SystemView::~SystemView()
 {
+	WatchersManager::UnregisterNotify(this);
 	mCarousel.attach(nullptr);
 
 	for (auto sb : mStaticBackgrounds)
@@ -201,7 +204,7 @@ void SystemView::populate()
 	TextureLoader::paused = true;
 
 	clearEntries();
-	
+
 	for (auto system : SystemData::sSystemVector)
 	{
 		const std::shared_ptr<ThemeData>& theme = system->getTheme();
@@ -251,7 +254,7 @@ void SystemView::populate()
 
 	auto grid = mCarousel.asGrid();
 	if (grid)
-		grid->preloadTiles();
+		grid->preloadTiles();	
 }
 
 void SystemView::goToSystem(SystemData* system, bool animate)
@@ -380,7 +383,13 @@ bool SystemView::input(InputConfig* config, Input input)
 {
 	if (mYButton.isShortPressed(config, input))
 	{
-		showQuickSearch();
+		// Quick search needs the "all games" collection : when the user disabled it, fall back
+		// to a random system instead of silently doing nothing.
+		if (SystemData::getSystem("all") != nullptr)
+			showQuickSearch();
+		else
+			mCarousel.setCursor(SystemData::getRandomSystem());
+
 		return true;
 	}
 
@@ -564,6 +573,10 @@ bool SystemView::showNavigationBar()
 	if (!SystemData::IsManufacturerSupported)
 		return false;
 
+	auto grid = mCarousel.asGrid();
+	if (grid && !grid->getGroupBy().empty())
+		return false;
+
 	auto sortMode = Settings::getInstance()->getString("SortSystems");
 	if (sortMode == "alpha")
 	{
@@ -647,8 +660,18 @@ void SystemView::showNavigationBar(const std::string& title, const std::function
 	mWindow->pushGui(gs);
 }
 
+void SystemView::OnWatcherChanged(IWatcher* component)
+{
+	if (dynamic_cast<NetworkStateWatcher*>(component) != nullptr)
+		mNetworkBindingsDirty = true;
+}
+
 void SystemView::update(int deltaTime)
 {
+	// Watcher notifications arrive on a worker thread; refresh the theme here.
+	if (mNetworkBindingsDirty.exchange(false))
+		updateExtraTextBinding();
+
 	mCarousel.update(deltaTime);
 	mSystemInfo.update(deltaTime);
 
@@ -661,14 +684,11 @@ void SystemView::update(int deltaTime)
 
 	GuiComponent::update(deltaTime);
 
+	// Long press on the west button always selects a random system, matching the game list view.
+	// It used to do so only when netplay was enabled, and otherwise just repeated the quick
+	// search already bound to the short press.
 	if (mYButton.isLongPressed(deltaTime))
-	{
-		bool netPlay = SystemData::isNetplayActivated() && SystemConf::getInstance()->getBool("global.netplay");
-		if (netPlay)
-			mCarousel.setCursor(SystemData::getRandomSystem());
-		else
-			showQuickSearch();
-	}
+		mCarousel.setCursor(SystemData::getRandomSystem());
 }
 
 void SystemView::updateExtraTextBinding()
@@ -950,10 +970,12 @@ std::vector<HelpPrompt> SystemView::getHelpPrompts()
 	{
 		prompts.push_back(HelpPrompt("x", _("RANDOM")));
 		if (SystemData::getSystem("all") != nullptr)
-			prompts.push_back(HelpPrompt("y", _("SEARCH"), [&] { showQuickSearch(); })); // QUICK 
+			prompts.push_back(HelpPrompt("y", _("SEARCH") + std::string("/") + _("RANDOM"), [&] { showQuickSearch(); })); // QUICK 
+		else
+			prompts.push_back(HelpPrompt("y", _("RANDOM"), [&] { mCarousel.setCursor(SystemData::getRandomSystem()); }));
 	}
 
-	if (SystemData::IsManufacturerSupported)
+	if (SystemData::IsManufacturerSupported && !mCarousel.hasGroups())
 		prompts.push_back(HelpPrompt("b", _("NAVIGATION BAR"), [&] { showNavigationBar(); }));
 
 	// Add help for hardware filtering (only when CategoryFiltering is enabled)

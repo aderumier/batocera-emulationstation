@@ -1,8 +1,10 @@
 #include "CustomFeatures.h"
 #include "utils/FileSystemUtil.h"
 #include "utils/StringUtil.h"
+#include "utils/Platform.h"
 #include "Log.h"
 #include "Paths.h"
+#include "SystemConf.h"
 
 bool CustomFeatures::FeaturesLoaded = false;
 
@@ -462,6 +464,9 @@ CustomFeatures CustomFeatures::loadCustomFeatures(pugi::xml_node node)
 				if (featureNode.attribute("order"))
 					cs.order = Utils::String::toInteger(featureNode.attribute("order").value());
 
+				if (featureNode.attribute("requires"))
+					cs.requiredSetting = featureNode.attribute("requires").value();
+
 				ret.push_back(cs);
 			}
 
@@ -492,6 +497,9 @@ CustomFeatures CustomFeatures::loadCustomFeatures(pugi::xml_node node)
 		if (featureNode.attribute("order"))
 			feat.order = Utils::String::toInteger(featureNode.attribute("order").value());
 
+		if (featureNode.attribute("requires"))
+			feat.requiredSetting = featureNode.attribute("requires").value();
+
 		if (featureNode.attribute("value"))
 			feat.value = featureNode.attribute("value").value();
 		else
@@ -516,6 +524,32 @@ CustomFeatures CustomFeatures::loadCustomFeatures(pugi::xml_node node)
 		if (feat.choices.size() > 0 || !feat.preset.empty())
 			ret.push_back(feat);
 	}
+
+	return ret;
+}
+
+static const std::string REQUIRES_BATTERY = "battery";
+
+bool CustomFeature::isAvailable() const
+{
+	if (requiredSetting == REQUIRES_BATTERY)
+		return Utils::Platform::queryBatteryInformation().hasBattery;
+
+	return requiredSetting.empty() || !SystemConf::getInstance()->get(requiredSetting).empty();
+}
+
+// with a required setting, only the choices it lists are offered
+std::vector<CustomFeatureChoice> CustomFeature::availableChoices() const
+{
+	if (requiredSetting.empty() || requiredSetting == REQUIRES_BATTERY)
+		return choices;
+
+	auto supported = Utils::String::split(SystemConf::getInstance()->get(requiredSetting), ' ', true);
+
+	std::vector<CustomFeatureChoice> ret;
+	for (auto choice : choices)
+		if (std::find(supported.cbegin(), supported.cend(), choice.value) != supported.cend())
+			ret.push_back(choice);
 
 	return ret;
 }
